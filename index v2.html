@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vitaal">
+<meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%232d7a4f' width='100' height='100' rx='20'/><text y='70' x='50' text-anchor='middle' font-size='60'>💚</text></svg>">
+<title>Vitaal — Health Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.12/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f5f0;
+  --surface: #ffffff;
+  --surface-alt: #eceae3;
+  --text: #1a1a1a;
+  --text-muted: #6b6b6b;
+  --accent: #2d7a4f;
+  --accent-light: #e8f5ee;
+  --danger: #c0392b;
+  --danger-light: #fce8e6;
+  --blue: #2980b9;
+  --blue-light: #e8f4fc;
+  --purple: #7c3aed;
+  --purple-light: #f0ebff;
+  --orange: #e67e22;
+  --orange-light: #fef3e2;
+  --border: #e0ddd6;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121212; --surface: #1e1e1e; --surface-alt: #2a2a2a;
+    --text: #e8e8e8; --text-muted: #999;
+    --accent: #4eca7a; --accent-light: #1a3326;
+    --danger: #e74c3c; --danger-light: #3a1a1a;
+    --blue: #5dade2; --blue-light: #1a2a3a;
+    --purple: #a78bfa; --purple-light: #2a1a4a;
+    --orange: #f0a040; --orange-light: #3a2a1a;
+    --border: #333; --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121212; --surface: #1e1e1e; --surface-alt: #2a2a2a;
+  --text: #e8e8e8; --text-muted: #999;
+  --accent: #4eca7a; --accent-light: #1a3326;
+  --danger: #e74c3c; --danger-light: #3a1a1a;
+  --blue: #5dade2; --blue-light: #1a2a3a;
+  --purple: #a78bfa; --purple-light: #2a1a4a;
+  --orange: #f0a040; --orange-light: #3a2a1a;
+  --border: #333; --shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg); z-index: 10;
+}
+.header {
+  padding: 20px 20px 12px;
+  position: sticky; top: env(safe-area-inset-top, 0px);
+  background: var(--bg); z-index: 5;
+}
+.header h1 { font-family: 'DM Serif Display', serif; font-size: 28px; font-weight: 400; letter-spacing: -0.5px; }
+.header .date { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.content { padding: 0 16px 24px; max-width: 600px; margin: 0 auto; }
+
+/* Score ring */
+.score-section { text-align: center; padding: 16px 0 20px; }
+.score-ring { width: 130px; height: 130px; margin: 0 auto 10px; position: relative; }
+.score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.score-ring circle { fill: none; stroke-width: 8; cx: 65; cy: 65; r: 56; }
+.score-ring .track { stroke: var(--surface-alt); }
+.score-ring .fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+.score-value { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-value .num { font-size: 32px; font-weight: 700; line-height: 1; }
+.score-value .label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* Goal bars */
+.goal-bars { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.goal-bar {
+  flex: 1; min-width: calc(50% - 4px);
+  background: var(--surface); border-radius: 10px; padding: 10px 12px;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.goal-bar .gb-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.goal-bar .gb-values { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.goal-bar .gb-current { font-size: 18px; font-weight: 700; }
+.goal-bar .gb-target { font-size: 11px; color: var(--text-muted); }
+.gb-track { height: 4px; background: var(--surface-alt); border-radius: 2px; overflow: hidden; }
+.gb-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+
+/* Category cards */
+.categories { display: flex; flex-direction: column; gap: 8px; }
+.cat-card {
+  background: var(--surface); border-radius: var(--radius); padding: 12px 14px;
+  box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s;
+  display: flex; align-items: center; gap: 12px; border: 1px solid var(--border);
+}
+.cat-card:active { transform: scale(0.98); }
+.cat-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.cat-icon.health { background: var(--accent-light); }
+.cat-icon.food { background: var(--orange-light); }
+.cat-icon.sport { background: var(--blue-light); }
+.cat-icon.sleep { background: var(--purple-light); }
+.cat-icon.mental { background: var(--danger-light); }
+.cat-info { flex: 1; min-width: 0; }
+.cat-info .name { font-weight: 600; font-size: 14px; }
+.cat-info .sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cat-status { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 500; flex-shrink: 0; }
+.cat-status.done { background: var(--accent-light); color: var(--accent); }
+.cat-status.empty { background: var(--surface-alt); color: var(--text-muted); }
+
+/* Panel */
+.panel-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.panel-overlay.open { opacity: 1; pointer-events: auto; }
+.panel {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  z-index: 51; transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  max-height: 85vh; overflow-y: auto;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+.panel.open { transform: translateY(0); }
+.panel-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 10px auto 0; }
+.panel-header { padding: 14px 20px 10px; display: flex; align-items: center; justify-content: space-between; }
+.panel-header h2 { font-size: 17px; font-weight: 600; }
+.panel-header button { background: none; border: none; font-size: 14px; color: var(--accent); font-weight: 600; cursor: pointer; padding: 4px 8px; }
+.panel-body { padding: 0 20px; }
+
+/* Forms */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: 10px; font-size: 16px; font-family: inherit;
+  background: var(--bg); color: var(--text); -webkit-appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 56px; }
+.field-row { display: flex; gap: 8px; }
+.field-row .field { flex: 1; }
+.rating { display: flex; gap: 5px; }
+.rating button {
+  flex: 1; padding: 8px 0; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+}
+.rating button.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* Week */
+.section-title { font-size: 16px; font-weight: 600; margin: 24px 0 12px; }
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 14px; }
+.week-day { text-align: center; padding: 6px 0; border-radius: 10px; cursor: pointer; transition: background 0.15s; }
+.week-day:hover { background: var(--surface-alt); }
+.week-day.today { background: var(--accent-light); }
+.week-day.selected { background: var(--accent); color: white; }
+.week-day .d-name { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.week-day.selected .d-name { color: rgba(255,255,255,0.7); }
+.week-day .d-num { font-size: 15px; font-weight: 600; margin-top: 2px; }
+.week-day .d-dots { display: flex; gap: 2px; justify-content: center; margin-top: 3px; min-height: 5px; }
+.week-day .d-dot { width: 4px; height: 4px; border-radius: 50%; }
+
+/* Charts */
+.chart-container {
+  background: var(--surface); border-radius: var(--radius); padding: 14px;
+  box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 10px;
+}
+.chart-title { font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+.chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 80px; }
+.chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.chart-bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 2px; transition: height 0.3s; }
+.chart-bar-label { font-size: 9px; color: var(--text-muted); }
+.chart-bar-value { font-size: 9px; font-weight: 600; }
+
+/* Radar chart */
+.radar-wrap {
+  background: var(--surface); border-radius: var(--radius); padding: 16px;
+  box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 10px;
+  text-align: center;
+}
+.radar-wrap .chart-title { text-align: left; }
+.radar-bio-score { font-size: 36px; font-weight: 700; color: var(--accent); }
+.radar-bio-label { font-size: 12px; color: var(--text-muted); }
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; z-index: 40;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; cursor: pointer; color: var(--text-muted);
+  font-size: 10px; font-weight: 500; transition: color 0.15s;
+  border: none; background: none; padding: 0;
+}
+.nav-item.active { color: var(--accent); }
+.nav-item svg { width: 22px; height: 22px; }
+
+.tab-view { display: none; }
+.tab-view.active { display: block; }
+
+/* History */
+.history-item {
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.history-item:last-child { border-bottom: none; }
+.filter-btn {
+  padding: 5px 12px; border: 1px solid var(--border); border-radius: 20px;
+  background: var(--surface); color: var(--text-muted); font-size: 12px;
+  font-weight: 500; cursor: pointer; white-space: nowrap; font-family: inherit;
+}
+.filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+/* Day planner */
+.day-plan { margin-bottom: 12px; }
+.plan-options { display: flex; gap: 6px; flex-wrap: wrap; }
+.plan-opt {
+  flex: 1; min-width: calc(50% - 3px);
+  padding: 10px; border: 2px solid var(--border); border-radius: 10px;
+  background: var(--surface); cursor: pointer; text-align: center;
+  transition: all 0.15s; font-family: inherit;
+  color: var(--text); font-size: 13px; font-weight: 500;
+}
+.plan-opt:active { transform: scale(0.97); }
+.plan-opt.active { border-color: var(--accent); background: var(--accent-light); }
+.plan-opt .plan-icon { font-size: 20px; margin-bottom: 3px; }
+.plan-opt .plan-label { font-size: 12px; }
+.plan-opt .plan-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+.plan-kcal {
+  text-align: center; margin-top: 8px; padding: 8px;
+  background: var(--accent-light); border-radius: 8px;
+  font-size: 13px; font-weight: 500; color: var(--accent);
+}
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty-state .emoji { font-size: 36px; margin-bottom: 8px; }
+.empty-state p { font-size: 13px; }
+
+/* Trend toggle */
+.trend-toggle { display: flex; gap: 4px; margin-bottom: 14px; }
+.trend-btn {
+  padding: 5px 14px; border: 1px solid var(--border); border-radius: 20px;
+  background: var(--surface); color: var(--text-muted); font-size: 12px;
+  font-weight: 500; cursor: pointer; font-family: inherit;
+}
+.trend-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* AI Coach */
+.coach-card {
+  background: linear-gradient(135deg, var(--accent-light), var(--blue-light));
+  border-radius: var(--radius); padding: 16px; margin-bottom: 10px;
+  border: 1px solid var(--border); cursor: pointer;
+}
+.coach-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.coach-card p { font-size: 12px; color: var(--text-muted); }
+.coach-response {
+  background: var(--surface); border-radius: var(--radius); padding: 14px;
+  border: 1px solid var(--border); margin-bottom: 10px; font-size: 14px; line-height: 1.5;
+}
+.coach-loading { text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px; }
+
+/* Login screen */
+.login-screen {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 24px;
+  text-align: center;
+}
+.login-screen h1 { font-family: 'DM Serif Display',serif; font-size: 42px; margin-bottom: 4px; }
+.login-screen .sub { color: var(--text-muted); font-size: 14px; margin-bottom: 32px; }
+.login-box {
+  width: 100%; max-width: 340px; background: var(--surface);
+  border-radius: 16px; padding: 24px; border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.login-box h2 { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+.login-box .field { margin-bottom: 12px; text-align: left; }
+.login-box .btn-primary { margin-top: 4px; }
+.login-toggle { margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+.login-toggle a { color: var(--accent); cursor: pointer; font-weight: 500; text-decoration: none; }
+.login-error { color: var(--danger); font-size: 13px; margin-top: 8px; }
+.login-success { color: var(--accent); font-size: 13px; margin-top: 8px; }
+.app-wrap { display: none; }
+.user-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; margin-bottom: -8px;
+}
+.user-bar .email { font-size: 11px; color: var(--text-muted); }
+.user-bar button {
+  font-size: 11px; color: var(--danger); background: none;
+  border: none; cursor: pointer; font-family: inherit; font-weight: 500;
+}
+
+/* Profiel setup */
+.setup-banner {
+  background: var(--orange-light); border: 1px solid var(--orange);
+  border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px;
+  font-size: 13px; cursor: pointer;
+}
+.setup-banner strong { font-weight: 600; }
+
+/* Btn */
+.btn-primary {
+  width: 100%; padding: 12px; background: var(--accent); color: white;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+}
+.btn-primary:disabled { opacity: 0.5; cursor: default; }
+.info-box {
+  background: var(--accent-light); border-radius: 10px; padding: 12px;
+  font-size: 13px; line-height: 1.5; margin: 12px 0;
+}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-screen" id="loginScreen">
+  <h1>💚 Vitaal</h1>
+  <div class="sub">Jouw gezondheid, op één plek</div>
+  <div class="login-box">
+    <h2 id="authTitle">Inloggen</h2>
+    <div class="field"><label>Email</label><input type="email" id="authEmail" placeholder="je@email.com"></div>
+    <div class="field" id="authPassField"><label>Wachtwoord</label><input type="password" id="authPass" placeholder="Min. 6 tekens"></div>
+    <button class="btn-primary" onclick="doAuth()" id="authBtn">Inloggen</button>
+    <div id="authMsg"></div>
+    <div class="login-toggle">
+      <span id="authToggleText">Nog geen account?</span> <a onclick="toggleAuthMode()" id="authToggleLink">Registreren</a>
+    </div>
+  </div>
+</div>
+
+<!-- App -->
+<div class="app-wrap" id="appWrap">
+
+<div class="header">
+  <h1>Vitaal</h1>
+  <div class="date" id="headerDate"></div>
+  <div class="user-bar"><span class="email" id="userEmail"></span><button onclick="doLogout()">Uitloggen</button></div>
+</div>
+
+<div class="content">
+  <!-- Dashboard -->
+  <div class="tab-view active" id="tabDashboard">
+    <div id="setupBanner"></div>
+    <div id="dayPlan"></div>
+    <div class="score-section">
+      <div class="score-ring">
+        <svg viewBox="0 0 130 130"><circle class="track"/><circle class="fill" id="scoreCircle"/></svg>
+        <div class="score-value"><div class="num" id="scoreNum">&mdash;</div><div class="label">dagscore</div></div>
+      </div>
+    </div>
+    <div id="goalBars" class="goal-bars"></div>
+    <div class="categories" id="catCards"></div>
+    <div id="coachSection"></div>
+    <div class="section-title">Deze week</div>
+    <div class="week-grid" id="weekGrid"></div>
+    <div class="trend-toggle" id="trendToggle">
+      <button class="trend-btn active" onclick="setTrend('week',this)">Week</button>
+      <button class="trend-btn" onclick="setTrend('month',this)">Maand</button>
+    </div>
+    <div id="weekCharts"></div>
+    <div id="bioAgeRadar"></div>
+  </div>
+
+  <!-- History -->
+  <div class="tab-view" id="tabHistory">
+    <div style="padding-top:8px">
+      <div style="display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;">
+        <button class="filter-btn active" onclick="filterHistory('all',this)">Alles</button>
+        <button class="filter-btn" onclick="filterHistory('health',this)">Gezondheid</button>
+        <button class="filter-btn" onclick="filterHistory('food',this)">Eten</button>
+        <button class="filter-btn" onclick="filterHistory('sport',this)">Sport</button>
+        <button class="filter-btn" onclick="filterHistory('sleep',this)">Slaap</button>
+        <button class="filter-btn" onclick="filterHistory('mental',this)">Mentaal</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- Coach -->
+  <div class="tab-view" id="tabCoach">
+    <div style="padding-top:8px">
+      <div class="section-title" style="margin-top:0">Coach Export</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Kopieer je data-samenvatting en plak het in je Claude coach voor persoonlijk advies.</p>
+      <div class="field">
+        <label>Periode</label>
+        <select id="exportPeriod">
+          <option value="7">Afgelopen 7 dagen</option>
+          <option value="14">Afgelopen 14 dagen</option>
+          <option value="30">Afgelopen 30 dagen</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Voeg een vraag toe (optioneel)</label>
+        <textarea id="coachQuestion" placeholder="bv. Hoe kan ik mijn slaap verbeteren? / Klopt mijn eiwitinname?" style="min-height:60px;"></textarea>
+      </div>
+      <button class="btn-primary" onclick="exportForCoach()">📋 Kopieer voor coach</button>
+      <div id="exportPreview" style="margin-top:14px;"></div>
+
+      <div class="section-title">Data backup</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Download al je data als JSON bestand. Handig als backup of om te importeren op een ander device.</p>
+      <button class="btn-primary" onclick="exportJSON()" style="background:var(--blue);">💾 Download backup (JSON)</button>
+      <div class="field" style="margin-top:14px;">
+        <label>Importeer backup</label>
+        <input type="file" id="importFile" accept=".json" onchange="importJSON(this)" style="font-size:13px;">
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="tab-view" id="tabSettings">
+    <div style="padding-top:8px">
+      <div class="section-title" style="margin-top:0">Profiel</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Op basis hiervan berekenen we je calorie-, eiwit- en waterdoelen automatisch.</p>
+      <div class="field-row">
+        <div class="field"><label>Leeftijd</label><input type="number" id="setAge" placeholder="bv. 30"></div>
+        <div class="field"><label>Geslacht</label>
+          <select id="setGender"><option value="">Kies...</option><option value="m">Man</option><option value="v">Vrouw</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Lengte (cm)</label><input type="number" id="setHeight" placeholder="bv. 182"></div>
+        <div class="field"><label>Startgewicht (kg)</label><input type="number" id="setWeight" step="0.1" placeholder="bv. 85"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Streefgewicht (kg)</label><input type="number" id="setGoalWeight" step="0.1" placeholder="bv. 78"></div>
+        <div class="field"><label>Dagelijks werk/leven</label>
+          <select id="setActivity">
+            <option value="">Kies...</option>
+            <option value="1.2" selected>Zittend werk (kantoor)</option>
+            <option value="1.3">Licht fysiek (winkelen, lopen)</option>
+            <option value="1.5">Fysiek werk (bouw, horeca)</option>
+            <option value="1.7">Zwaar fysiek werk</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Afvaltempo</label>
+        <select id="setTempo">
+          <option value="rustig">Rustig (-15% deficit)</option>
+          <option value="normaal" selected>Normaal (-20% deficit)</option>
+          <option value="snel">Snel (-25% deficit)</option>
+        </select>
+      </div>
+      <div id="calcResult"></div>
+      <button class="btn-primary" onclick="saveProfile()" style="margin-top:4px;">Profiel opslaan &amp; doelen berekenen</button>
+
+      <div class="section-title">BioAge (PurpleGym)</div>
+      <div class="field-row">
+        <div class="field"><label>BioAge</label><input type="number" id="setBioAge" step="0.1" placeholder="bv. 28"></div>
+        <div class="field"><label>Echte leeftijd</label><input type="number" id="setRealAge" placeholder="bv. 32"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Kracht</label><input type="number" id="setBioKracht" step="0.1" placeholder="leeftijd"></div>
+        <div class="field"><label>Flexibiliteit</label><input type="number" id="setBioFlex" step="0.1" placeholder="leeftijd"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Metabolisme</label><input type="number" id="setBioMeta" step="0.1" placeholder="leeftijd"></div>
+        <div class="field"><label>Cardio</label><input type="number" id="setBioCardio" step="0.1" placeholder="leeftijd"></div>
+      </div>
+      <button class="btn-primary" onclick="saveBioAge()">BioAge opslaan</button>
+
+      <div class="section-title">Handmatige doelen</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Overschrijft de automatisch berekende waarden.</p>
+      <div class="field-row">
+        <div class="field"><label>Calorie doel</label><input type="number" id="setGoalCal" placeholder="auto"></div>
+        <div class="field"><label>Eiwit doel (g)</label><input type="number" id="setGoalProtein" placeholder="auto"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Water doel (L)</label><input type="number" id="setGoalWater" step="0.1" placeholder="auto"></div>
+        <div class="field"><label>Slaap doel (u)</label><input type="number" id="setGoalSleep" step="0.5" placeholder="8"></div>
+      </div>
+      <button class="btn-primary" onclick="saveManualGoals()">Doelen overschrijven</button>
+
+      <div class="section-title">Supplementen lijst</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Pas aan welke supplementen je dagelijks kunt afvinken.</p>
+      <div class="field"><textarea id="setSuppList" placeholder="Eén per regel" style="min-height:80px;font-size:14px;"></textarea></div>
+      <button class="btn-primary" onclick="saveSupplements()">Supplementen opslaan</button>
+
+      <div class="section-title">Notificaties</div>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Ontvang herinneringen om je data in te vullen.</p>
+      <button class="btn-primary" onclick="requestNotifications()" id="notifBtn">Notificaties inschakelen 🔔</button>
+      <div id="notifStatus" style="font-size:12px;color:var(--text-muted);margin-top:8px;text-align:center;"></div>
+
+      <div style="margin-top:32px;text-align:center;font-size:11px;color:var(--text-muted);">Vitaal v2.0</div>
+    </div>
+  </div>
+</div>
+
+<!-- Input Panel -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+<div class="panel" id="panel">
+  <div class="panel-handle"></div>
+  <div class="panel-header"><h2 id="panelTitle">Invoer</h2><button onclick="saveEntry()">Opslaan</button></div>
+  <div class="panel-body" id="panelBody"></div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('Dashboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button class="nav-item" onclick="switchTab('History',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Historie
+  </button>
+  <button class="nav-item" onclick="switchTab('Coach',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Coach
+  </button>
+  <button class="nav-item" onclick="switchTab('Settings',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Instellingen
+  </button>
+</div>
+
+</div><!-- /app-wrap -->
+
+<script>
+// --- Supabase ---
+const SUPABASE_URL = 'https://xkztxecdpjhqngzhagzp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_P2TgKptOXD3WLwm2pqXm_Q_x3DoCXnv';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+
+const CATS = [
+  { id:'health', name:'Gezondheid', icon:'💚', color:'#2d7a4f', sub:'Gewicht, hartslag, bloeddruk' },
+  { id:'food', name:'Eten & Drinken', icon:'🍽️', color:'#e67e22', sub:'Calorieën, macro\u2019s, water' },
+  { id:'sport', name:'Sport', icon:'🏋️', color:'#2980b9', sub:'Workout, duur, intensiteit' },
+  { id:'sleep', name:'Slaap', icon:'😴', color:'#7c3aed', sub:'Uren, kwaliteit, bedtijd' },
+  { id:'mental', name:'Mentaal', icon:'🧠', color:'#c0392b', sub:'Stemming, energie, stress' }
+];
+const DN=['zo','ma','di','wo','do','vr','za'];
+const MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const MNF=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+
+let entries={}, settings={}, currentPanel=null, selectedDate=todayStr(), trendMode='week';
+
+function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${S(d.getMonth()+1)}-${S(d.getDate())}`; }
+function S(n){ return String(n).padStart(2,'0'); }
+function formatDateNL(s){ const d=new Date(s+'T12:00:00'); return `${d.getDate()} ${MNF[d.getMonth()]}`; }
+
+function getWeekDates(){ const t=new Date(),dow=t.getDay(),m=new Date(t); m.setDate(t.getDate()-((dow+6)%7)); const r=[]; for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);r.push(`${d.getFullYear()}-${S(d.getMonth()+1)}-${S(d.getDate())}`);}return r; }
+function getMonthDates(){ const t=new Date(),r=[]; for(let i=29;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);r.push(`${d.getFullYear()}-${S(d.getMonth()+1)}-${S(d.getDate())}`);}return r; }
+
+// --- Sport day types & calorie cycling ---
+const SPORT_TYPES = [
+  { v:'geen', l:'Geen sport', i:'🛋️', extra:0 },
+  { v:'cardio', l:'Cardio (45 min)', i:'🏃', extra:200 },
+  { v:'kracht', l:'Kracht (45 min)', i:'🏋️', extra:250 },
+  { v:'kracht_cardio', l:'Kracht & Cardio (90 min)', i:'💪', extra:400 }
+];
+function sportExtra(type){ return (SPORT_TYPES.find(s=>s.v===type)||{}).extra||0; }
+
+// --- TDEE / BMR Calculator (Mifflin-St Jeor) ---
+function calcBMR(weight, height, age, gender){
+  if(gender==='m') return 10*weight + 6.25*height - 5*age + 5;
+  return 10*weight + 6.25*height - 5*age - 161;
+}
+function calcGoals(profile, dayType){
+  // Use latest logged weight if available, otherwise startgewicht
+  const currentWeight = getLatestWeight() || profile.weight;
+  const bmr = calcBMR(currentWeight, profile.height, profile.age, profile.gender);
+  // Base TDEE without sport (use work/life activity level)
+  const baseTdee = Math.round(bmr * (profile.activity || 1.2));
+  // Add sport calories for today
+  const extra = sportExtra(dayType||'geen');
+  const tdee = baseTdee + extra;
+  let calGoal = tdee;
+  const deficitPct = {rustig:0.15, normaal:0.20, snel:0.25}[profile.tempo||'normaal'] || 0.20;
+  if(profile.goalWeight && currentWeight){
+    if(profile.goalWeight < currentWeight) calGoal = Math.round(tdee * (1 - deficitPct));
+    else if(profile.goalWeight > currentWeight) calGoal = Math.round(tdee * 1.10);
+  }
+  const proteinGoal = Math.round(currentWeight * 1.8);
+  const waterGoal = Math.round((currentWeight * 0.033) * 10) / 10;
+  return { bmr: Math.round(bmr), baseTdee, tdee, calGoal: Math.round(calGoal), proteinGoal, waterGoal, sleepGoal: 8, deficitPct, extra, currentWeight };
+}
+
+function getLatestWeight(){
+  // Find most recent weight entry
+  const dates = Object.keys(entries).sort().reverse();
+  for(const d of dates){ if(entries[d]?.health?.weight) return entries[d].health.weight; }
+  return null;
+}
+
+function getTodayPlan(){
+  return entries[todayStr()]?.dayPlan || null;
+}
+
+async function setDayPlan(type){
+  const dateKey=todayStr();
+  if(!entries[dateKey]) entries[dateKey]={};
+  entries[dateKey].dayPlan=type;
+  try {
+    await sb.from('entries').upsert(
+      {user_id:currentUser.id, date_key:dateKey, data:entries[dateKey], updated_at:new Date().toISOString()},
+      {onConflict:'user_id,date_key'}
+    );
+  } catch(e){}
+  try { localStorage.setItem('v_entries',JSON.stringify(entries)); } catch(e){}
+  render();
+  toast(SPORT_TYPES.find(s=>s.v===type)?.l + ' gepland');
+}
+
+// --- Auth ---
+let authMode = 'login';
+function toggleAuthMode(){
+  authMode = authMode==='login' ? 'register' : 'login';
+  document.getElementById('authTitle').textContent = authMode==='login' ? 'Inloggen' : 'Registreren';
+  document.getElementById('authBtn').textContent = authMode==='login' ? 'Inloggen' : 'Account aanmaken';
+  document.getElementById('authToggleText').textContent = authMode==='login' ? 'Nog geen account?' : 'Al een account?';
+  document.getElementById('authToggleLink').textContent = authMode==='login' ? 'Registreren' : 'Inloggen';
+  document.getElementById('authMsg').innerHTML='';
+}
+
+async function doAuth(){
+  const email=document.getElementById('authEmail').value.trim();
+  const pass=document.getElementById('authPass').value;
+  const msg=document.getElementById('authMsg');
+  if(!email||!pass){ msg.innerHTML='<div class="login-error">Vul email en wachtwoord in.</div>'; return; }
+  if(pass.length<6){ msg.innerHTML='<div class="login-error">Wachtwoord moet minimaal 6 tekens zijn.</div>'; return; }
+  document.getElementById('authBtn').disabled=true;
+  document.getElementById('authBtn').textContent='Even geduld...';
+  msg.innerHTML='';
+  let res;
+  if(authMode==='register'){
+    res = await sb.auth.signUp({email,password:pass});
+    if(!res.error){
+      msg.innerHTML='<div class="login-success">Account aangemaakt! Check je email om te bevestigen, of log direct in.</div>';
+      document.getElementById('authBtn').disabled=false;
+      document.getElementById('authBtn').textContent='Account aanmaken';
+      return;
+    }
+  } else {
+    res = await sb.auth.signInWithPassword({email,password:pass});
+  }
+  if(res.error){
+    msg.innerHTML=`<div class="login-error">${esc(res.error.message)}</div>`;
+    document.getElementById('authBtn').disabled=false;
+    document.getElementById('authBtn').textContent=authMode==='login'?'Inloggen':'Account aanmaken';
+    return;
+  }
+  currentUser = res.data.user;
+  showApp();
+}
+
+async function doLogout(){
+  await sb.auth.signOut();
+  currentUser=null; entries={}; settings={};
+  document.getElementById('appWrap').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+}
+
+async function checkSession(){
+  const {data} = await sb.auth.getSession();
+  if(data.session){
+    currentUser = data.session.user;
+    showApp();
+  }
+}
+
+async function showApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appWrap').style.display='block';
+  document.getElementById('userEmail').textContent=currentUser.email;
+  await loadData();
+  render();
+}
+
+// --- Storage (Supabase + localStorage cache) ---
+async function loadData(){
+  // Load from Supabase
+  try {
+    const {data:rows} = await sb.from('entries').select('date_key,data').eq('user_id',currentUser.id);
+    entries={};
+    if(rows) rows.forEach(r=>{ entries[r.date_key]=r.data; });
+  } catch(e){}
+  try {
+    const {data:rows} = await sb.from('user_settings').select('data').eq('user_id',currentUser.id).limit(1);
+    settings = rows && rows[0] ? rows[0].data : {};
+  } catch(e){ settings={}; }
+  // Local cache for speed
+  try { localStorage.setItem('v_entries',JSON.stringify(entries)); localStorage.setItem('v_settings',JSON.stringify(settings)); } catch(e){}
+}
+
+async function saveData(dateKey, catId, data){
+  if(!entries[dateKey]) entries[dateKey]={};
+  entries[dateKey][catId]=data;
+  // Save to Supabase (upsert)
+  try {
+    await sb.from('entries').upsert(
+      {user_id:currentUser.id, date_key:dateKey, data:entries[dateKey], updated_at:new Date().toISOString()},
+      {onConflict:'user_id,date_key'}
+    );
+  } catch(e){}
+  try { localStorage.setItem('v_entries',JSON.stringify(entries)); } catch(e){}
+  render();
+}
+
+async function saveSettingsData(){
+  try {
+    await sb.from('user_settings').upsert(
+      {user_id:currentUser.id, data:settings, updated_at:new Date().toISOString()},
+      {onConflict:'user_id'}
+    );
+  } catch(e){}
+  try { localStorage.setItem('v_settings',JSON.stringify(settings)); } catch(e){}
+}
+
+// --- Goals ---
+function getGoals(){
+  const g = {};
+  const dayType = getTodayPlan() || 'geen';
+  if(settings.profile){
+    const auto = calcGoals(settings.profile, dayType);
+    g.cal = auto.calGoal; g.protein = auto.proteinGoal; g.water = auto.waterGoal; g.sleep = auto.sleepGoal;
+    g._auto = auto;
+  }
+  if(settings.goalCal) g.cal = settings.goalCal;
+  if(settings.goalProtein) g.protein = settings.goalProtein;
+  if(settings.goalWater) g.water = settings.goalWater;
+  if(settings.goalSleep) g.sleep = settings.goalSleep;
+  if(settings.profile?.goalWeight) g.weight = settings.profile.goalWeight;
+  return g;
+}
+
+// --- Render ---
+function render(){
+  renderHeader(); renderDayPlan(); renderScore(); renderGoalBars(); renderCatCards();
+  renderWeek(); renderBioAge(); renderCoachSection(); renderSetupBanner();
+}
+
+function renderHeader(){
+  const d=new Date();
+  document.getElementById('headerDate').textContent=`${DN[d.getDay()]} ${d.getDate()} ${MNF[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function renderDayPlan(){
+  const el=document.getElementById('dayPlan');
+  if(!settings.profile){ el.innerHTML=''; return; }
+  const plan=getTodayPlan();
+  const goals=getGoals();
+  const auto=goals._auto;
+  // Weight progress
+  const startW=settings.profile.weight;
+  const curW=getLatestWeight()||startW;
+  const goalW=settings.profile.goalWeight;
+  let weightLine='';
+  if(startW&&goalW&&curW){
+    const totalDiff=startW-goalW;
+    const doneDiff=startW-curW;
+    const pct=totalDiff>0?Math.min(100,Math.max(0,Math.round((doneDiff/totalDiff)*100))):0;
+    weightLine=`<div style="margin-top:10px;font-size:12px;color:var(--text-muted);">
+      Gewicht: ${startW}kg → <strong style="color:var(--text)">${curW}kg</strong> → ${goalW}kg
+      <div class="gb-track" style="margin-top:4px"><div class="gb-fill" style="width:${pct}%;background:var(--accent)"></div></div>
+    </div>`;
+  }
+  el.innerHTML=`<div class="day-plan">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Wat staat er vandaag op het programma?</div>
+    <div class="plan-options">
+      ${SPORT_TYPES.map(s=>`<button class="plan-opt ${plan===s.v?'active':''}" onclick="setDayPlan('${s.v}')">
+        <div class="plan-icon">${s.i}</div>
+        <div class="plan-label">${esc(s.l)}</div>
+        ${s.extra?`<div class="plan-sub">+${s.extra} kcal</div>`:'<div class="plan-sub">rustdag</div>'}
+      </button>`).join('')}
+    </div>
+    ${plan && auto ? `<div class="plan-kcal">Vandaag: <strong>${goals.cal} kcal</strong> doel${auto.extra?` (incl. +${auto.extra} sport)`:' (rustdag)'}</div>` : ''}
+    ${weightLine}
+  </div>`;
+}
+
+function renderSetupBanner(){
+  const el=document.getElementById('setupBanner');
+  if(!settings.profile){
+    el.innerHTML=`<div class="setup-banner" onclick="switchTab('Settings',document.querySelectorAll('.nav-item')[3])">
+      <strong>⚡ Vul je profiel in</strong> om automatisch je calorie-, eiwit- en waterdoelen te berekenen.
+    </div>`;
+  } else { el.innerHTML=''; }
+}
+
+function renderScore(){
+  const today=entries[todayStr()]||{};
+  let filled=0; CATS.forEach(c=>{ if(today[c.id]) filled++; });
+  const pct=Math.round((filled/CATS.length)*100);
+  const circ=2*Math.PI*56, offset=circ-(circ*pct/100);
+  const circle=document.getElementById('scoreCircle');
+  circle.style.strokeDasharray=circ;
+  circle.style.strokeDashoffset=offset;
+  document.getElementById('scoreNum').textContent=pct+'%';
+}
+
+function renderGoalBars(){
+  const goals=getGoals(), today=entries[todayStr()]||{};
+  const bars=[];
+  if(goals.cal){
+    const v=today.food?.calories||0;
+    bars.push(goalBar('Calorieën',v,goals.cal,'kcal',v<=goals.cal?'var(--accent)':'var(--danger)'));
+  }
+  if(goals.protein){
+    const v=today.food?.protein||0;
+    bars.push(goalBar('Eiwit',v,goals.protein,'g','var(--blue)'));
+  }
+  if(goals.water){
+    const v=today.food?.water||0;
+    bars.push(goalBar('Water',v,goals.water,'L','var(--blue)'));
+  }
+  if(goals.sleep){
+    const v=today.sleep?.hours||0;
+    bars.push(goalBar('Slaap',v,goals.sleep,'u','var(--purple)'));
+  }
+  document.getElementById('goalBars').innerHTML=bars.join('');
+}
+
+function goalBar(label,current,target,unit,color){
+  const pct=Math.min(100,Math.round((current/target)*100));
+  return `<div class="goal-bar">
+    <div class="gb-label">${esc(label)}</div>
+    <div class="gb-values"><span class="gb-current">${current}${esc(unit)}</span><span class="gb-target">/ ${target}${esc(unit)}</span></div>
+    <div class="gb-track"><div class="gb-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+
+function renderCatCards(){
+  const today=entries[todayStr()]||{};
+  document.getElementById('catCards').innerHTML=CATS.map(c=>{
+    const done=!!today[c.id], summary=done?getSummary(c.id,today[c.id]):c.sub;
+    return `<div class="cat-card" onclick="openPanel('${c.id}')">
+      <div class="cat-icon ${c.id}">${c.icon}</div>
+      <div class="cat-info"><div class="name">${esc(c.name)}</div><div class="sub">${esc(summary)}</div></div>
+      <div class="cat-status ${done?'done':'empty'}">${done?'✓':'Invoer'}</div>
+    </div>`;
+  }).join('');
+}
+
+function getSummary(id,d){
+  if(!d)return '';
+  switch(id){
+    case 'health': return [d.weight&&d.weight+'kg',d.steps&&d.steps+' stappen',d.heartrate&&d.heartrate+'bpm'].filter(Boolean).join(' · ')||'Ingevuld';
+    case 'food': return [d.calories&&d.calories+'kcal',d.water&&d.water+'L',d.alcohol&&d.alcohol+'🍷',d.caffeine&&d.caffeine+'☕'].filter(Boolean).join(' · ')||'Ingevuld';
+    case 'sport': { const st=SPORT_TYPES.find(s=>s.v===d.type); return [st?st.l:d.type,d.duration&&d.duration+'min',d.burned&&d.burned+'kcal'].filter(Boolean).join(' · ')||'Ingevuld'; }
+    case 'sleep': return [d.hours&&d.hours+'u',d.quality&&'kwaliteit '+d.quality+'/5'].filter(Boolean).join(' · ')||'Ingevuld';
+    case 'mental': return [d.moment,d.mood&&'stemming '+d.mood+'/5',d.energy&&'energie '+d.energy+'/5'].filter(Boolean).join(' · ')||'Ingevuld';
+    default: return 'Ingevuld';
+  }
+}
+
+function renderWeek(){
+  const dates=getWeekDates(),t=todayStr();
+  document.getElementById('weekGrid').innerHTML=dates.map(ds=>{
+    const d=new Date(ds+'T12:00:00'),isT=ds===t,isS=ds===selectedDate,dd=entries[ds]||{};
+    const dots=CATS.map(c=>dd[c.id]?`<div class="d-dot" style="background:${c.color}"></div>`:'').join('');
+    return `<div class="week-day ${isT?'today':''} ${isS?'selected':''}" onclick="selectDate('${ds}')">
+      <div class="d-name">${DN[d.getDay()]}</div><div class="d-num">${d.getDate()}</div><div class="d-dots">${dots}</div></div>`;
+  }).join('');
+  renderCharts();
+}
+
+function renderCharts(){
+  const dates = trendMode==='week' ? getWeekDates() : getMonthDates();
+  const labels = dates.map(d=>{ const x=new Date(d+'T12:00:00'); return trendMode==='week'?DN[x.getDay()]:`${x.getDate()}/${x.getMonth()+1}`; });
+  const weights=dates.map(d=>entries[d]?.health?.weight||null);
+  const steps=dates.map(d=>entries[d]?.health?.steps||null);
+  const sleepH=dates.map(d=>entries[d]?.sleep?.hours||null);
+  const moods=dates.map(d=>entries[d]?.mental?.mood||null);
+  const cals=dates.map(d=>entries[d]?.food?.calories||null);
+  let html='';
+  html+=buildBarChart('Gewicht (kg)',weights,labels,'var(--accent)');
+  html+=buildBarChart('Stappen',steps,labels,'var(--blue)');
+  html+=buildBarChart('Calorieën',cals,labels,'var(--orange)');
+  html+=buildBarChart('Slaap (uren)',sleepH,labels,'#7c3aed');
+  html+=buildBarChart('Stemming',moods,labels,'#c0392b',5);
+  document.getElementById('weekCharts').innerHTML=html;
+}
+
+function buildBarChart(title,values,labels,color,maxV){
+  const nums=values.filter(v=>v!==null);
+  if(!nums.length)return '';
+  const max=maxV||Math.max(...nums)*1.15;
+  const showEvery = values.length > 10 ? Math.ceil(values.length/10) : 1;
+  return `<div class="chart-container"><div class="chart-title">${esc(title)}</div><div class="chart-bars">${
+    values.map((v,i)=>{
+      const h=v?Math.max(2,(v/max)*70):0;
+      const showLabel = i%showEvery===0 || i===values.length-1;
+      return `<div class="chart-bar-wrap">${v?`<div class="chart-bar-value">${v}</div>`:''}<div class="chart-bar" style="height:${h}px;background:${v?color:'var(--surface-alt)'}"></div>${showLabel?`<div class="chart-bar-label">${esc(labels[i])}</div>`:''}</div>`;
+    }).join('')
+  }</div></div>`;
+}
+
+// --- BioAge Radar ---
+function renderBioAge(){
+  const el=document.getElementById('bioAgeRadar');
+  if(!settings.bioAge){ el.innerHTML=''; return; }
+  const real=settings.realAge||settings.profile?.age||30;
+  const cats=[
+    {name:'Kracht',val:settings.bioKracht||settings.bioAge},
+    {name:'Flexibiliteit',val:settings.bioFlex||settings.bioAge},
+    {name:'Metabolisme',val:settings.bioMeta||settings.bioAge},
+    {name:'Cardio',val:settings.bioCardio||settings.bioAge}
+  ];
+  const cx=120,cy=110,r=80;
+  const angles=cats.map((_,i)=>-Math.PI/2 + (2*Math.PI*i/cats.length));
+  // Scale: real age = edge, lower = better (closer to center means younger)
+  const maxAge=real*1.3;
+  const pts=cats.map((c,i)=>{
+    const ratio=Math.min(1,c.val/maxAge);
+    const x=cx+r*ratio*Math.cos(angles[i]);
+    const y=cy+r*ratio*Math.sin(angles[i]);
+    return {x,y};
+  });
+  const polyPoints=pts.map(p=>`${p.x},${p.y}`).join(' ');
+  // Grid circles
+  let gridLines='';
+  [0.33,0.66,1].forEach(s=>{
+    gridLines+=`<circle cx="${cx}" cy="${cy}" r="${r*s}" fill="none" stroke="var(--border)" stroke-width="0.5"/>`;
+  });
+  // Axis lines & labels
+  let axisLines='';
+  cats.forEach((c,i)=>{
+    const ex=cx+r*Math.cos(angles[i]),ey=cy+r*Math.sin(angles[i]);
+    const lx=cx+(r+18)*Math.cos(angles[i]),ly=cy+(r+18)*Math.sin(angles[i]);
+    axisLines+=`<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="var(--border)" stroke-width="0.5"/>`;
+    axisLines+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="var(--text-muted)" font-size="10" font-family="Inter,sans-serif">${esc(c.name)}</text>`;
+    axisLines+=`<text x="${lx}" y="${ly+12}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600" font-family="Inter,sans-serif">${c.val}</text>`;
+  });
+  const diff=real-settings.bioAge;
+  const diffText=diff>0?`${diff.toFixed(1)} jaar jonger`:(diff<0?`${Math.abs(diff).toFixed(1)} jaar ouder`:'Gelijk');
+  const diffColor=diff>0?'var(--accent)':'var(--danger)';
+
+  el.innerHTML=`<div class="radar-wrap">
+    <div class="chart-title">BioAge</div>
+    <div class="radar-bio-score">${settings.bioAge}</div>
+    <div class="radar-bio-label" style="color:${diffColor}">${esc(diffText)} dan ${real}</div>
+    <svg viewBox="0 0 240 220" style="max-width:280px;margin:12px auto 0;display:block;">
+      ${gridLines}${axisLines}
+      <polygon points="${polyPoints}" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="2"/>
+      ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--accent)"/>`).join('')}
+    </svg>
+  </div>`;
+}
+
+// --- Coach Export ---
+function renderCoachSection(){
+  const el=document.getElementById('coachSection');
+  el.innerHTML=`<div class="coach-card" onclick="switchTab('Coach',document.querySelectorAll('.nav-item')[2])">
+    <h3>📋 Export voor coach</h3>
+    <p>Kopieer je data voor je persoonlijke Claude coach</p>
+  </div>`;
+}
+
+function exportForCoach(){
+  const days=parseInt(document.getElementById('exportPeriod').value)||7;
+  const q=document.getElementById('coachQuestion').value.trim();
+  const profile=settings.profile||{};
+  const goals=getGoals();
+
+  // Collect data for period
+  const dates=[];
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    dates.push(`${d.getFullYear()}-${S(d.getMonth()+1)}-${S(d.getDate())}`);
+  }
+
+  let txt=`=== VITAAL DATA EXPORT ===\n\n`;
+  txt+=`PROFIEL:\n`;
+  if(profile.age) txt+=`Leeftijd: ${profile.age} | Geslacht: ${profile.gender==='m'?'Man':'Vrouw'}\n`;
+  if(profile.height) txt+=`Lengte: ${profile.height}cm | Startgewicht: ${profile.weight}kg\n`;
+  const curW=getLatestWeight();
+  if(curW) txt+=`Huidig gewicht: ${curW}kg\n`;
+  if(profile.goalWeight) txt+=`Streefgewicht: ${profile.goalWeight}kg\n`;
+  if(settings.bioAge) txt+=`BioAge: ${settings.bioAge} (echt: ${settings.realAge||profile.age})\n`;
+  txt+=`\nDOELEN: ${goals.cal||'?'} kcal | ${goals.protein||'?'}g eiwit | ${goals.water||'?'}L water | ${goals.sleep||'?'}u slaap\n`;
+  txt+=`\nDATA (${days} dagen):\n`;
+
+  dates.forEach(ds=>{
+    const dd=entries[ds];
+    if(!dd) return;
+    txt+=`\n${ds}:`;
+    if(dd.dayPlan) txt+=` [plan: ${dd.dayPlan}]`;
+    txt+=`\n`;
+    if(dd.health){const h=dd.health; txt+=`  Gezondheid: ${[h.weight&&h.weight+'kg',h.steps&&h.steps+' stappen',h.heartrate&&h.heartrate+'bpm',h.bpsys&&h.bpsys+'/'+h.bpdia,h.mBuik&&'buik:'+h.mBuik+'cm',h.mBorst&&'borst:'+h.mBorst+'cm',h.mArmen&&'armen:'+h.mArmen+'cm',h.supplements&&'suppl:'+h.supplements.join('+')].filter(Boolean).join(', ')}\n`;}
+    if(dd.food){const f=dd.food; txt+=`  Eten: ${[f.calories&&f.calories+'kcal',f.protein&&f.protein+'g eiwit',f.carbs&&f.carbs+'g kh',f.fat&&f.fat+'g vet',f.water&&f.water+'L water',f.alcohol&&f.alcohol+' alcohol',f.caffeine&&f.caffeine+' koffie'].filter(Boolean).join(', ')}\n`;}
+    if(dd.sport){const s=dd.sport; const st=SPORT_TYPES.find(x=>x.v===s.type); txt+=`  Sport: ${st?st.l:s.type||'?'} ${s.duration?s.duration+'min':''} ${s.burned?s.burned+'kcal verbrand':''}\n`;}
+    if(dd.sleep){const s=dd.sleep; txt+=`  Slaap: ${s.hours?s.hours+'u':''} ${s.bedtime?'('+s.bedtime+'-'+s.waketime+')':''} kwaliteit:${s.quality||'?'}/5\n`;}
+    if(dd.mental){const m=dd.mental; txt+=`  Mentaal${m.moment?' ('+m.moment+')':''}: stemming:${m.mood||'?'}/5 energie:${m.energy||'?'}/5 stress:${m.stress||'?'}/5${m.note?' "'+m.note+'"':''}\n`;}
+  });
+
+  if(q) txt+=`\nMIJN VRAAG: ${q}\n`;
+
+  try {
+    navigator.clipboard.writeText(txt);
+    toast('Gekopieerd naar klembord! 📋');
+    document.getElementById('exportPreview').innerHTML=`<div class="coach-response" style="white-space:pre-wrap;font-size:12px;max-height:200px;overflow-y:auto">${esc(txt)}</div>`;
+  } catch(e){
+    // Fallback: show text to copy manually
+    document.getElementById('exportPreview').innerHTML=`<div class="coach-response"><p style="color:var(--danger);margin-bottom:8px;">Kon niet automatisch kopiëren. Selecteer en kopieer handmatig:</p><textarea style="width:100%;height:200px;font-size:11px;font-family:monospace">${esc(txt)}</textarea></div>`;
+  }
+}
+
+function exportJSON(){
+  const data = { entries, settings, exportDate: new Date().toISOString(), version: '2.0' };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`vitaal-backup-${todayStr()}.json`; a.click();
+  URL.revokeObjectURL(url);
+  toast('Backup gedownload 💾');
+}
+
+function importJSON(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try {
+      const data=JSON.parse(e.target.result);
+      if(data.entries) { entries={...entries,...data.entries}; localStorage.setItem('v_entries',JSON.stringify(entries)); }
+      if(data.settings) { settings={...settings,...data.settings}; localStorage.setItem('v_settings',JSON.stringify(settings)); }
+      render();
+      toast('Import succesvol! ✓');
+    } catch(err){ toast('Ongeldig bestand','⚠️'); }
+  };
+  reader.readAsText(file);
+}
+
+// --- Panels ---
+function openPanel(catId){
+  currentPanel=catId;
+  const cat=CATS.find(c=>c.id===catId);
+  document.getElementById('panelTitle').textContent=cat.name;
+  const existing=entries[selectedDate]?.[catId]||{};
+  document.getElementById('panelBody').innerHTML=getPanelForm(catId,existing);
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('panelOverlay').classList.add('open');
+}
+function closePanel(){
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('panelOverlay').classList.remove('open');
+  currentPanel=null;
+}
+
+function getPanelForm(id,d){
+  switch(id){
+    case 'health': {
+      const supps = settings.supplements || ['Creatine','Vitamine D','Omega-3','Multivitamine'];
+      const checked = d.supplements || [];
+      return `
+      <div class="field-row"><div class="field"><label>Gewicht (kg)</label><input type="number" id="f_weight" step="0.1" value="${d.weight||''}" placeholder="bv. 82.5" inputmode="decimal"></div>
+      <div class="field"><label>Stappen</label><input type="number" id="f_steps" value="${d.steps||''}" placeholder="bv. 8000" inputmode="numeric"></div></div>
+      <div class="field"><label>Rust-hartslag</label><input type="number" id="f_heartrate" value="${d.heartrate||''}" placeholder="bv. 65" inputmode="numeric"></div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin:12px 0 6px;">Lichaamsmaten (cm) — optioneel</div>
+      <div class="field-row"><div class="field"><label>Buik</label><input type="number" id="f_mBuik" step="0.5" value="${d.mBuik||''}" inputmode="decimal"></div>
+      <div class="field"><label>Borst</label><input type="number" id="f_mBorst" step="0.5" value="${d.mBorst||''}" inputmode="decimal"></div>
+      <div class="field"><label>Armen</label><input type="number" id="f_mArmen" step="0.5" value="${d.mArmen||''}" inputmode="decimal"></div></div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin:12px 0 6px;">Supplementen</div>
+      <div id="f_supps" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${supps.map(s=>`<button type="button" class="plan-opt ${checked.includes(s)?'active':''}" style="min-width:auto;flex:0 0 auto;padding:6px 12px;" onclick="this.classList.toggle('active')">${esc(s)}</button>`).join('')}
+      </div>
+      <div class="field"><label>Notitie</label><textarea id="f_note">${d.note||''}</textarea></div>`;
+    }
+    case 'food': return `
+      <div class="field-row"><div class="field"><label>Calorieën</label><input type="number" id="f_calories" value="${d.calories||''}" inputmode="numeric"></div>
+      <div class="field"><label>Water (L)</label><input type="number" id="f_water" step="0.1" value="${d.water||''}" inputmode="decimal"></div></div>
+      <div class="field-row"><div class="field"><label>Eiwit (g)</label><input type="number" id="f_protein" value="${d.protein||''}" inputmode="numeric"></div>
+      <div class="field"><label>Koolh. (g)</label><input type="number" id="f_carbs" value="${d.carbs||''}" inputmode="numeric"></div></div>
+      <div class="field-row"><div class="field"><label>Vet (g)</label><input type="number" id="f_fat" value="${d.fat||''}" inputmode="numeric"></div>
+      <div class="field"><label>Vezels (g)</label><input type="number" id="f_fiber" value="${d.fiber||''}" inputmode="numeric"></div></div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin:12px 0 6px;">Alcohol &amp; Cafeïne</div>
+      <div class="field-row"><div class="field"><label>Alcohol (glazen)</label><input type="number" id="f_alcohol" value="${d.alcohol||''}" inputmode="numeric" placeholder="0"></div>
+      <div class="field"><label>Cafeïne (koppen)</label><input type="number" id="f_caffeine" value="${d.caffeine||''}" inputmode="numeric" placeholder="bv. 3"></div></div>
+      <div class="field"><label>Notitie</label><textarea id="f_note" placeholder="Wat heb je gegeten?">${d.note||''}</textarea></div>`;
+    case 'sport': return `
+      <div class="field"><label>Type workout</label>
+        <div class="plan-options" style="margin-bottom:8px">
+          ${[{v:'geen',l:'Geen sport',i:'🛋️'},{v:'cardio',l:'Cardio',i:'🏃'},{v:'kracht',l:'Kracht',i:'🏋️'},{v:'kracht_cardio',l:'Kracht & Cardio',i:'💪🏃'}].map(o=>
+            `<button type="button" class="plan-opt ${d.type===o.v?'active':''}" onclick="selectSportType('${o.v}',this)"><div class="plan-icon">${o.i}</div><div class="plan-label">${o.l}</div></button>`
+          ).join('')}
+        </div>
+        <input type="hidden" id="f_type" value="${d.type||''}">
+      </div>
+      <div class="field-row"><div class="field"><label>Duur (min)</label><input type="number" id="f_duration" value="${d.duration||''}" inputmode="numeric"></div>
+      <div class="field"><label>Verbrande kcal</label><input type="number" id="f_burned" value="${d.burned||''}" inputmode="numeric" placeholder="Apple Health"></div></div>
+      <div class="field"><label>Intensiteit</label><div class="rating" id="f_intensity">
+        ${[1,2,3,4,5].map(n=>`<button type="button" class="${d.intensity==n?'active':''}" onclick="setRating('f_intensity',${n})">${n}</button>`).join('')}
+      </div></div>
+      <div class="field"><label>Notitie</label><textarea id="f_note">${d.note||''}</textarea></div>`;
+    case 'sleep': return `
+      <div class="field-row"><div class="field"><label>Bedtijd</label><input type="time" id="f_bedtime" value="${d.bedtime||''}" onchange="calcSleepHours()"></div>
+      <div class="field"><label>Wakker</label><input type="time" id="f_waketime" value="${d.waketime||''}" onchange="calcSleepHours()"></div></div>
+      <div id="sleepCalc" style="font-size:14px;font-weight:600;text-align:center;padding:8px;margin-bottom:12px;background:var(--purple-light);border-radius:8px;color:var(--purple);${d.hours?'':'display:none'}">${d.hours?d.hours+' uur slaap':''}</div>
+      <input type="hidden" id="f_hours" value="${d.hours||''}">
+      <div class="field"><label>Kwaliteit</label><div class="rating" id="f_quality">
+        ${[1,2,3,4,5].map(n=>`<button type="button" class="${d.quality==n?'active':''}" onclick="setRating('f_quality',${n})">${n}</button>`).join('')}
+      </div></div>
+      <div class="field"><label>Notitie</label><textarea id="f_note">${d.note||''}</textarea></div>`;
+    case 'mental': {
+      const curH=new Date().getHours();
+      const autoMoment=curH<12?'ochtend':curH<17?'middag':'avond';
+      const mom=d.moment||autoMoment;
+      return `
+      <div class="field"><label>Moment</label><div class="rating" id="f_moment">
+        ${[{v:'ochtend',l:'🌅 Ochtend'},{v:'middag',l:'☀️ Middag'},{v:'avond',l:'🌙 Avond'}].map(o=>
+          `<button type="button" class="${mom===o.v?'active':''}" onclick="selectMoment('${o.v}',this)">${o.l}</button>`
+        ).join('')}
+      </div><input type="hidden" id="f_moment_val" value="${mom}"></div>
+      <div class="field"><label>Stemming</label><div class="rating" id="f_mood">
+        ${['😞','😕','😐','🙂','😄'].map((e,i)=>`<button type="button" class="${d.mood==(i+1)?'active':''}" onclick="setRating('f_mood',${i+1})">${e}</button>`).join('')}
+      </div></div>
+      <div class="field"><label>Energie</label><div class="rating" id="f_energy">
+        ${[1,2,3,4,5].map(n=>`<button type="button" class="${d.energy==n?'active':''}" onclick="setRating('f_energy',${n})">${n}</button>`).join('')}
+      </div></div>
+      <div class="field"><label>Stress</label><div class="rating" id="f_stress">
+        ${[1,2,3,4,5].map(n=>`<button type="button" class="${d.stress==n?'active':''}" onclick="setRating('f_stress',${n})">${n}</button>`).join('')}
+      </div></div>
+      <div class="field"><label>Notitie</label><textarea id="f_note" placeholder="Hoe voel je je?">${d.note||''}</textarea></div>`;
+    }
+    default: return '';
+  }
+}
+
+function calcSleepHours(){
+  const bed=val('f_bedtime'), wake=val('f_waketime');
+  if(!bed||!wake)return;
+  const [bh,bm]=bed.split(':').map(Number), [wh,wm]=wake.split(':').map(Number);
+  let mins=(wh*60+wm)-(bh*60+bm);
+  if(mins<=0) mins+=1440; // overnight
+  const hours=Math.round(mins/30)*0.5; // round to nearest 0.5
+  document.getElementById('f_hours').value=hours;
+  const el=document.getElementById('sleepCalc');
+  el.textContent=hours+' uur slaap';
+  el.style.display='block';
+}
+function selectSportType(v,btn){
+  document.querySelectorAll('#panelBody .plan-opt').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('f_type').value=v;
+  // Auto-fill duration
+  const dur=document.getElementById('f_duration');
+  if(!dur.value){ dur.value=v==='kracht_cardio'?90:v==='geen'?'':45; }
+}
+function selectMoment(v,btn){
+  document.querySelectorAll('#f_moment button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('f_moment_val').value=v;
+}
+function setRating(cid,val){ document.querySelectorAll(`#${cid} button`).forEach((b,i)=>b.classList.toggle('active',(i+1)===val)); }
+function getRating(cid){ const bs=document.querySelectorAll(`#${cid} button`); for(let i=0;i<bs.length;i++) if(bs[i].classList.contains('active'))return i+1; return null; }
+function val(id){ const e=document.getElementById(id); return e?e.value.trim():''; }
+function numVal(id){ const v=val(id); return v?parseFloat(v):null; }
+
+function saveEntry(){
+  if(!currentPanel)return;
+  let data={};
+  switch(currentPanel){
+    case 'health': {
+      const supps=[]; document.querySelectorAll('#f_supps .plan-opt.active').forEach(b=>supps.push(b.textContent.trim()));
+      data={weight:numVal('f_weight'),steps:numVal('f_steps'),heartrate:numVal('f_heartrate'),mBuik:numVal('f_mBuik'),mBorst:numVal('f_mBorst'),mArmen:numVal('f_mArmen'),supplements:supps.length?supps:null,note:val('f_note')};
+      break;
+    }
+    case 'food': data={calories:numVal('f_calories'),water:numVal('f_water'),protein:numVal('f_protein'),carbs:numVal('f_carbs'),fat:numVal('f_fat'),fiber:numVal('f_fiber'),alcohol:numVal('f_alcohol'),caffeine:numVal('f_caffeine'),note:val('f_note')}; break;
+    case 'sport': data={type:val('f_type'),duration:numVal('f_duration'),burned:numVal('f_burned'),intensity:getRating('f_intensity'),note:val('f_note')}; break;
+    case 'sleep': data={hours:numVal('f_hours'),quality:getRating('f_quality'),bedtime:val('f_bedtime'),waketime:val('f_waketime'),note:val('f_note')}; break;
+    case 'mental': data={moment:val('f_moment_val'),mood:getRating('f_mood'),energy:getRating('f_energy'),stress:getRating('f_stress'),note:val('f_note')}; break;
+  }
+  Object.keys(data).forEach(k=>{ if(data[k]===null||data[k]==='')delete data[k]; });
+  if(!Object.keys(data).length){ closePanel(); return; }
+  data._ts=Date.now();
+  saveData(selectedDate,currentPanel,data);
+
+  // Auto-update profile weight
+  if(currentPanel==='health'&&data.weight&&settings.profile){
+    settings.profile.weight=data.weight;
+    saveSettingsData();
+  }
+  closePanel();
+}
+
+// --- Settings ---
+function saveProfile(){
+  const p={
+    age:numVal('setAge'), gender:val('setGender'),
+    height:numVal('setHeight'), weight:numVal('setWeight'),
+    goalWeight:numVal('setGoalWeight'),
+    activity:val('setActivity')?parseFloat(val('setActivity')):null,
+    tempo:val('setTempo')||'normaal'
+  };
+  if(!p.age||!p.gender||!p.height||!p.weight){
+    toast('Vul minimaal leeftijd, geslacht, lengte en gewicht in.','⚠️'); return;
+  }
+  settings.profile=p;
+  const gRust=calcGoals(p,'geen');
+  const gCardio=calcGoals(p,'cardio');
+  const gKracht=calcGoals(p,'kracht');
+  const gBoth=calcGoals(p,'kracht_cardio');
+  const defLabel = `deficit -${Math.round(gRust.deficitPct*100)}%`;
+  document.getElementById('calcResult').innerHTML=`<div class="info-box">
+    <strong>Berekend (${esc(gRust.currentWeight)}kg):</strong><br>
+    BMR: ${gRust.bmr} kcal/dag<br><br>
+    <strong>Calorie cycling per dag:</strong><br>
+    🛋️ Rustdag: <strong>${gRust.calGoal} kcal</strong><br>
+    🏃 Cardio: <strong>${gCardio.calGoal} kcal</strong><br>
+    🏋️ Kracht: <strong>${gKracht.calGoal} kcal</strong><br>
+    💪 Kracht+Cardio: <strong>${gBoth.calGoal} kcal</strong><br><br>
+    Eiwit: <strong>${gRust.proteinGoal}g</strong> (1.8g/kg) · Water: <strong>${gRust.waterGoal}L</strong>
+  </div>`;
+  saveSettingsData();
+  render();
+  toast('Profiel opgeslagen ✓');
+}
+
+function saveBioAge(){
+  settings.bioAge=numVal('setBioAge');
+  settings.realAge=numVal('setRealAge');
+  settings.bioKracht=numVal('setBioKracht');
+  settings.bioFlex=numVal('setBioFlex');
+  settings.bioMeta=numVal('setBioMeta');
+  settings.bioCardio=numVal('setBioCardio');
+  saveSettingsData(); render();
+  toast('BioAge opgeslagen ✓');
+}
+
+function saveManualGoals(){
+  settings.goalCal=numVal('setGoalCal');
+  settings.goalProtein=numVal('setGoalProtein');
+  settings.goalWater=numVal('setGoalWater');
+  settings.goalSleep=numVal('setGoalSleep');
+  saveSettingsData(); render();
+  toast('Doelen opgeslagen ✓');
+}
+
+function saveSupplements(){
+  const txt=document.getElementById('setSuppList').value.trim();
+  settings.supplements = txt ? txt.split('\n').map(s=>s.trim()).filter(Boolean) : null;
+  saveSettingsData();
+  toast('Supplementen opgeslagen ✓');
+}
+
+function loadSettings(){
+  const p=settings.profile||{};
+  if(p.age) document.getElementById('setAge').value=p.age;
+  if(p.gender) document.getElementById('setGender').value=p.gender;
+  if(p.height) document.getElementById('setHeight').value=p.height;
+  if(p.weight) document.getElementById('setWeight').value=p.weight;
+  if(p.goalWeight) document.getElementById('setGoalWeight').value=p.goalWeight;
+  if(p.activity) document.getElementById('setActivity').value=p.activity;
+  if(p.tempo) document.getElementById('setTempo').value=p.tempo;
+  const supps=settings.supplements||['Creatine','Vitamine D','Omega-3','Multivitamine'];
+  document.getElementById('setSuppList').value=supps.join('\n');
+  if(settings.bioAge) document.getElementById('setBioAge').value=settings.bioAge;
+  if(settings.realAge) document.getElementById('setRealAge').value=settings.realAge;
+  if(settings.bioKracht) document.getElementById('setBioKracht').value=settings.bioKracht;
+  if(settings.bioFlex) document.getElementById('setBioFlex').value=settings.bioFlex;
+  if(settings.bioMeta) document.getElementById('setBioMeta').value=settings.bioMeta;
+  if(settings.bioCardio) document.getElementById('setBioCardio').value=settings.bioCardio;
+  if(settings.goalCal) document.getElementById('setGoalCal').value=settings.goalCal;
+  if(settings.goalProtein) document.getElementById('setGoalProtein').value=settings.goalProtein;
+  if(settings.goalWater) document.getElementById('setGoalWater').value=settings.goalWater;
+  if(settings.goalSleep) document.getElementById('setGoalSleep').value=settings.goalSleep;
+}
+
+// --- Notifications ---
+async function requestNotifications(){
+  const el=document.getElementById('notifStatus');
+  if(!('Notification' in window)){ el.textContent='Je browser ondersteunt geen notificaties.'; return; }
+  const perm=await Notification.requestPermission();
+  if(perm==='granted'){
+    el.textContent='✓ Notificaties ingeschakeld! Je krijgt dagelijkse herinneringen.';
+    scheduleReminders();
+  } else { el.textContent='Notificaties zijn geweigerd. Sta ze toe in je browserinstellingen.'; }
+}
+
+function scheduleReminders(){
+  // Simple interval-based reminders (works while page is open)
+  // For real push: needs service worker + backend
+  setInterval(()=>{
+    const h=new Date().getHours();
+    const today=entries[todayStr()]||{};
+    if(h===9 && !today.health){
+      new Notification('Vitaal 💚',{body:'Goedemorgen! Vul je gewicht en hartslag in.'});
+    }
+    if(h===13 && !today.food){
+      new Notification('Vitaal 🍽️',{body:'Vergeet niet je eten & drinken bij te houden.'});
+    }
+    if(h===21 && !today.mental){
+      new Notification('Vitaal 🧠',{body:'Hoe was je dag? Vul je mentale check-in in.'});
+    }
+    if(h===22 && !today.sleep){
+      new Notification('Vitaal 😴',{body:'Tijd om je slaap van gisteren in te vullen!'});
+    }
+  }, 3600000); // Check every hour
+}
+
+// --- Navigation ---
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-view').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(name==='Settings') loadSettings();
+  if(name==='History') renderHistory();
+}
+
+function selectDate(ds){ selectedDate=ds; render(); }
+function setTrend(mode,btn){
+  trendMode=mode;
+  document.querySelectorAll('.trend-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCharts();
+}
+
+// --- History ---
+let historyFilter='all';
+function filterHistory(f,btn){
+  historyFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory();
+}
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  const sorted=Object.keys(entries).sort().reverse();
+  if(!sorted.length){ list.innerHTML='<div class="empty-state"><div class="emoji">📊</div><p>Nog geen data.</p></div>'; return; }
+  let html='';
+  sorted.forEach(date=>{
+    const dd=entries[date];
+    CATS.forEach(cat=>{
+      if(historyFilter!=='all'&&historyFilter!==cat.id)return;
+      if(!dd[cat.id])return;
+      html+=`<div class="history-item"><div><div style="font-weight:500;font-size:13px">${cat.icon} ${esc(cat.name)}</div><div style="font-size:12px;color:var(--text-muted)">${esc(formatDateNL(date))}</div></div><div style="font-size:13px;font-weight:500;text-align:right">${esc(getSummary(cat.id,dd[cat.id]))}</div></div>`;
+    });
+  });
+  list.innerHTML=html||'<div class="empty-state"><div class="emoji">🔍</div><p>Geen resultaten.</p></div>';
+}
+
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+// --- Toast ---
+function toast(msg, icon){
+  let el=document.getElementById('toastEl');
+  if(!el){ el=document.createElement('div'); el.id='toastEl';
+    Object.assign(el.style,{position:'fixed',top:'calc(16px + env(safe-area-inset-top, 0px))',left:'50%',transform:'translateX(-50%) translateY(-80px)',
+      background:'var(--surface)',color:'var(--text)',padding:'10px 20px',borderRadius:'12px',fontSize:'14px',fontWeight:'600',
+      boxShadow:'0 4px 20px rgba(0,0,0,0.15)',zIndex:'200',transition:'transform 0.3s cubic-bezier(0.32,0.72,0,1)',
+      border:'1px solid var(--border)',fontFamily:'Inter,sans-serif',whiteSpace:'nowrap'});
+    document.body.appendChild(el);
+  }
+  el.textContent=(icon?icon+' ':'')+msg;
+  el.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>{ el.style.transform='translateX(-50%) translateY(-80px)'; },2500);
+}
+
+// Init
+if('Notification' in window && Notification.permission==='granted') scheduleReminders();
+checkSession();
+</script>
+</body>
+</html>
