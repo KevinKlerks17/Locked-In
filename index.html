@@ -11,7 +11,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0a0a;--sf:#161616;--sf2:#222;--tx:#f0f0f0;--tm:#888;--ac:#4ade80;--ac2:#22c55e;--al:#0a2618;--dn:#f87171;--dl:#2a1515;--bl:#60a5fa;--bll:#0f1f3a;--pr:#a78bfa;--pl:#1a1030;--or:#fbbf24;--ol:#2a2010;--bd:#2a2a2a;--sh:0 1px 4px rgba(0,0,0,.2);--glass:rgba(22,22,22,.75)}}
 :root[data-theme=dark]{--bg:#0a0a0a;--sf:#161616;--sf2:#222;--tx:#f0f0f0;--tm:#888;--ac:#4ade80;--ac2:#22c55e;--al:#0a2618;--dn:#f87171;--dl:#2a1515;--bl:#60a5fa;--bll:#0f1f3a;--pr:#a78bfa;--pl:#1a1030;--or:#fbbf24;--ol:#2a2010;--bd:#2a2a2a;--sh:0 1px 4px rgba(0,0,0,.2);--glass:rgba(22,22,22,.75)}
 *{margin:0;padding:0;box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;transition:background .3s}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;transition:background .3s}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 /* Login */
 .login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(135deg,var(--al) 0%,var(--bll) 50%,var(--pl) 100%)}
@@ -35,7 +35,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dnav{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 0}
 .dnav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:all .15s}
 .dnav button:active{transform:scale(.9)}.dnav button:disabled{opacity:.3}.dnav .dtext{font-size:13px;font-weight:600;min-width:140px;text-align:center;cursor:pointer}
-.cnt{padding:0 16px 20px;max-width:600px;margin:0 auto}
+.cnt{padding:0 16px 32px;max-width:600px;margin:0 auto}
 /* Tabs with slide animation */
 .tv{display:none;animation:slideUp .3s ease}.tv.on{display:block}
 @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
