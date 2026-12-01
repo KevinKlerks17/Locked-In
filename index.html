@@ -92,9 +92,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .gb .gv{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
 .gb .gc{font-size:15px;font-weight:700}.gb .gt{font-size:9px;color:var(--tm)}
 /* Compact cards row */
-.crow{display:flex;gap:8px;margin-bottom:10px}
-.crow .card{flex:1;margin-bottom:0;text-align:center;padding:10px 6px}
-.crow3 .card{min-width:0}
+.crow{display:flex;gap:6px;margin-bottom:10px}
+.crow .card{flex:1 1 0;margin-bottom:0;text-align:center;padding:10px 4px;min-width:0}
 /* Category cards */
 .cc{display:flex;align-items:center;gap:12px}
 .ci{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
@@ -117,8 +116,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mg-total{display:flex;justify-content:space-between;padding:6px 0;font-weight:600;font-size:13px;border-top:2px solid var(--bd);margin-top:4px}
 /* Panels */
 .pov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(4px)}.pov.open{opacity:1;pointer-events:auto}
-.pan{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-radius:24px 24px 0 0;z-index:51;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:88vh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
-.pan.open{transform:translateY(0)}.phan{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:10px auto 0}
+.pan{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-radius:24px 24px 0 0;z-index:51;transform:translateY(calc(100% + 40px));transition:transform .3s cubic-bezier(.32,.72,0,1),visibility .3s;max-height:88vh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));visibility:hidden}
+.pan.open{transform:translateY(0);visibility:visible}.phan{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:10px auto 0}
 .phdr{padding:12px 20px 8px;display:flex;align-items:center;justify-content:space-between}
 .phdr h2{font-size:16px;font-weight:700}.phdr button{background:none;border:none;font-size:14px;color:var(--ac);font-weight:700;cursor:pointer;padding:4px 8px}
 .pbdy{padding:0 20px}
@@ -160,10 +159,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* Warning card */
 .warn-card{background:linear-gradient(135deg,var(--dl),var(--ol));border:1px solid var(--dn);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;font-size:12px;line-height:1.5}
 .warn-card .wt{font-weight:700;font-size:13px;margin-bottom:4px}
-/* Coach tip */
-.coach-tip{background:linear-gradient(135deg,var(--bll),var(--pl));border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
-.coach-tip .ct-label{font-size:10px;font-weight:700;color:var(--bl);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-.coach-tip .ct-text{font-size:13px;line-height:1.5;font-weight:500}
+/* (coach tip removed) */
 /* Habit card */
 .habit-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}
 .habit-bar{height:4px;background:var(--sf2);border-radius:2px;margin-top:6px;overflow:hidden}
@@ -188,8 +184,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="dnav"><button onclick="navDay(-1)">‹</button><div class="dtext" id="dateNav" onclick="goToday()"></div><button onclick="navDay(1)" id="navFwd">›</button></div></div>
 <div class="cnt">
 <!-- Home -->
-<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="streakBar"></div><div id="quoteCard"></div><div id="coachTipCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
-<div class="crow crow3"><div class="card" id="herstelMini"></div><div class="card" id="sleepMini"></div><div class="card" id="faseMini"></div></div>
+<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="streakBar"></div><div id="quoteCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
+<div class="crow"><div class="card" id="herstelMini"></div><div class="card" id="sleepMini"></div><div class="card" id="faseMini"></div></div>
 <div id="warningsCard"></div><div id="recompCard"></div>
 <div class="cats" id="catCards"></div>
 <div id="weekGoalCard"></div><div id="habitCard"></div><div id="badgeCard"></div><div id="wjdCard"></div><div id="conclusionCard"></div></div>
@@ -311,7 +307,7 @@ function closeP(){document.getElementById('pan').classList.remove('open');docume
 // Render
 function render(){rDateNav();const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rCharts();rCorrelations();rBio()}else if(id==='tabRapport'){rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm()}
 
-function rHome(){rDateNav();rSetupBnr();rStreak();rQuote();rCoachTip();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rFaseMini();rWarnings();rRecomp();rCats();rWeekGoalCard();rHabitCard();rBadgeCard();rWJD();rConclusion()}
+function rHome(){rDateNav();rSetupBnr();rStreak();rQuote();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rFaseMini();rWarnings();rRecomp();rCats();rWeekGoalCard();rHabitCard();rBadgeCard();rWJD();rConclusion()}
 function rSetupBnr(){document.getElementById('setupBnr').innerHTML=!S.profile?'<div class="card tap glow" onclick="goTab(\'Set\')" style="text-align:center"><strong style="font-size:14px">⚡ Vul je profiel in om te beginnen</strong></div>':''}
 
 // === QUOTES ===
@@ -333,18 +329,7 @@ function rStreak(){const el=document.getElementById('streakBar');if(!el)return;c
 // Quote (motivatie zin)
 function rQuote(){const el=document.getElementById('quoteCard');if(!el)return;el.innerHTML='<div class="card" style="text-align:center;padding:10px 14px;font-style:italic;font-size:12px;color:var(--tm);border:1px dashed var(--bd);background:transparent;box-shadow:none">"'+esc(getQuote())+'"</div>'}
 
-// === COACH TIP OF THE DAY ===
-function rCoachTip(){const el=document.getElementById('coachTipCard');if(!el||!S.profile)return void(el&&(el.innerHTML=''));
-  const dd=E[selD]||{};const g=getGoals();const ft=foodTotals(selD);const tips=[];
-  // Generate contextual tip
-  const yd=new Date(selD+'T12:00:00');yd.setDate(yd.getDate()-1);const ydk=yd.getFullYear()+'-'+P(yd.getMonth()+1)+'-'+P(yd.getDate());const ydd=E[ydk];
-  if(ydd?.sleep?.hours&&ydd.sleep.hours<7)tips.push('Je sliep gisteren maar '+ydd.sleep.hours+'u. Prioriteer slaap vanavond — het maakt of breakt je herstel.');
-  if(ydd?.dayPlan&&ydd.dayPlan!=='geen'&&!dd.dayPlan)tips.push('Na gisteren trainen is vandaag rust of lichte cardio slim. Herstel = groei.');
-  if(!dd.dayPlan&&selD===tdy()){const dow=new Date().getDay();const sportDays=wkDates().filter(d=>E[d]?.dayPlan&&E[d].dayPlan!=='geen').length;const wg=getWeekGoals();if(sportDays<wg.kracht&&dow>=4)tips.push('Je hebt deze week '+sportDays+'x getraind. Plan nog een sessie om je weekdoel te halen!')}
-  const drTotalL=DRINKS.reduce((a,dr)=>a+(dd?.drinks?.[dr.k]||0)*dr.ml/1000,0);if(drTotalL<(g.water||2)*.5&&new Date().getHours()>=14&&selD===tdy())tips.push('Pas '+drTotalL.toFixed(1)+'L gedronken vandaag. Pak een glas water! 💧');
-  if(ft.prot>0&&ft.prot<(g.prot||150)*.5&&new Date().getHours()>=16&&selD===tdy())tips.push('Je eiwit staat pas op '+ft.prot+'g. Probeer een eiwitrijke avondmaaltijd.');
-  if(!tips.length)tips.push(getQuote());
-  el.innerHTML='<div class="coach-tip"><div class="ct-label">🤖 Coach tip</div><div class="ct-text">'+esc(tips[0])+'</div></div>'}
+// (coach tip removed from home)
 
 // === WEIGHT PREDICTION ===
 function weightPrediction(){if(!S.profile?.goalWeight)return null;const weights=Object.keys(E).sort().reverse().filter(d=>E[d]?.health?.weight).slice(0,30);if(weights.length<7)return null;const recent=weights.slice(0,7).map(d=>E[d].health.weight);const older=weights.slice(7,14).map(d=>E[d].health.weight);if(!older.length)return null;const avgR=recent.reduce((a,b)=>a+b,0)/recent.length;const avgO=older.reduce((a,b)=>a+b,0)/older.length;const wkChange=avgR-avgO;if(wkChange>=0)return null;const remaining=avgR-S.profile.goalWeight;if(remaining<=0)return{text:'🎉 Doel bereikt!'};const weeksNeeded=Math.ceil(remaining/Math.abs(wkChange));const targetDate=new Date();targetDate.setDate(targetDate.getDate()+weeksNeeded*7);return{text:'📅 Op dit tempo: '+S.profile.goalWeight+'kg rond '+targetDate.getDate()+' '+MNF[targetDate.getMonth()]+' '+targetDate.getFullYear(),weeks:weeksNeeded}}
@@ -358,7 +343,7 @@ function rQW(){const el=document.getElementById('quickWeight');if(!el)return;con
 
 // Drinks on home
 function rDrinkHome(){const el=document.getElementById('drinkHome');if(!el)return;const dd=E[selD]||{};const dr=dd.drinks||{};const g=getGoals();const totalL=DRINKS.reduce((a,d)=>{return a+(dr[d.k]||0)*d.ml/1000},0);const pct=g.water?Math.min(100,Math.round(totalL/g.water*100)):0;
-  el.innerHTML='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:700">🥤 Drinken</span><span style="font-size:13px;font-weight:800;color:'+(pct>=100?'var(--ac)':'var(--tx)')+'">'+totalL.toFixed(1)+'L'+(g.water?' / '+g.water+'L':'')+'</span></div>'+(g.water?'<div class="gtr" style="margin-bottom:8px"><div class="gf" style="width:'+pct+'%;background:var(--bl)"></div></div>':'')+'<div class="dbar">'+DRINKS.map(d=>{const cnt=dr[d.k]||0;return'<div style="display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px"><div class="dbtn" onclick="addDrink(\''+d.k+'\')"><div class="di">'+d.i+'</div><div class="dv">'+cnt+'</div><div class="dl">'+d.l+' '+d.ml+'ml</div></div>'+(cnt>0?'<button onclick="subDrink(\''+d.k+'\')" style="font-size:10px;color:var(--dn);background:none;border:none;cursor:pointer;padding:2px 8px;font-family:inherit">−1</button>':'')+'</div>'}).join('')+'</div></div>'}
+  el.innerHTML='<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:700">🥤 Drinken</span><span style="font-size:12px;font-weight:700;color:'+(pct>=100?'var(--ac)':'var(--tx)')+'">'+totalL.toFixed(1)+'L'+(g.water?' / '+g.water+'L ('+pct+'%)':'')+'</span></div>'+(g.water?'<div class="gtr" style="margin-bottom:6px"><div class="gf" style="width:'+pct+'%;background:var(--bl)"></div></div>':'')+'<div style="display:flex;justify-content:space-around">'+DRINKS.map(d=>{const cnt=dr[d.k]||0;return'<div style="text-align:center"><div class="dbtn" onclick="addDrink(\''+d.k+'\')"><div class="di" style="font-size:20px">'+d.i+'</div><div class="dv" style="font-size:14px">'+cnt+'</div></div>'+(cnt>0?'<button onclick="subDrink(\''+d.k+'\')" style="font-size:9px;color:var(--dn);background:none;border:none;cursor:pointer;padding:1px 6px;font-family:inherit">−1</button>':'')+'</div>'}).join('')+'</div></div>'}
 
 // Goal bars (compact)
 function rGoalBars(){const el=document.getElementById('goalBars');if(!el)return;const g=getGoals(),ft=foodTotals(selD);const bs=[];
