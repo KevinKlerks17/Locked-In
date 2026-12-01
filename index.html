@@ -177,7 +177,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="crow"><div class="card" id="herstelMini"></div><div class="card" id="sleepMini"></div></div>
 <div id="recompCard"></div>
 <div class="cats" id="catCards"></div>
-<div id="weekGoalCard"></div><div id="badgeCard"></div><div id="conclusionCard"></div></div>
+<div id="faseCard"></div><div id="weekGoalCard"></div><div id="badgeCard"></div><div id="conclusionCard"></div></div>
 <!-- Voeding -->
 <div class="tv" id="tabFood"><div id="foodDrinks"></div><div id="foodForm"></div></div>
 <!-- Gezondheid -->
@@ -186,7 +186,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="tv" id="tabMental"><div class="st" style="margin-top:0">😴 Slaap</div><div id="sleepForm"></div><div class="st">🧠 Mentaal</div><div id="mentalForm"></div><div class="st">💭 Dagelijkse reflectie</div><div id="reflectionForm"></div></div>
 <!-- More submenu pages -->
 <div class="tv" id="tabTrends"><div class="st" style="margin-top:0">📊 Trends</div><div class="wg" id="weekGrid"></div><div class="ttog"><button class="tb on" onclick="setTr('week',this)">Week</button><button class="tb" onclick="setTr('month',this)">Maand</button></div><div id="charts"></div><div id="bioRadar"></div></div>
-<div class="tv" id="tabRapport"><div class="st" style="margin-top:0">📋 Rapport</div><div id="weekReport"></div>
+<div class="tv" id="tabRapport"><div class="st" style="margin-top:0">📋 Rapport</div><div id="weekReport"></div><div id="coachAnalysis"></div>
 <div class="st">Coach Export</div><div class="fld"><select id="expPer"><option value="7">7 dagen</option><option value="14">14 dagen</option><option value="30">30 dagen</option></select></div>
 <div class="fld"><textarea id="coachQ" placeholder="Voeg een vraag toe" style="min-height:48px"></textarea></div>
 <button class="btn" onclick="expCoach()">📋 Kopieer</button><div id="expPrev" style="margin-top:8px"></div>
@@ -220,7 +220,7 @@ const SB_URL='https://xkztxecdpjhqngzhagzp.supabase.co',SB_KEY='sb_publishable_P
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let U=null,E={},S={},selD=tdy(),trM='week',curMeal='lunch',portionItem=null;
 const SP=[{v:'geen',l:'Geen sport',i:'🛋️',ex:0},{v:'cardio',l:'Cardio (30m)',i:'🏃',ex:200},{v:'kracht',l:'Kracht (45m)',i:'🏋️',ex:300},{v:'kracht_cardio',l:'Kracht+Cardio (75m)',i:'💪',ex:450}];
-const DRINKS=[{k:'water',l:'Water',i:'💧',ml:250},{k:'thee',l:'Thee',i:'🍵',ml:500},{k:'koffie',l:'Koffie',i:'☕',ml:250},{k:'eiwit',l:'Eiwit',i:'🥛',ml:500}];
+const DRINKS=[{k:'water',l:'Water',i:'💧',ml:250},{k:'thee',l:'Thee',i:'🍵',ml:500},{k:'koffie',l:'Koffie',i:'☕',ml:250},{k:'eiwit',l:'Eiwit',i:'🥛',ml:600}];
 const DN=['zo','ma','di','wo','do','vr','za'],MNF=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const MEALS=['ontbijt','lunch','avondeten','snacks'];
 
@@ -234,7 +234,7 @@ function wkDates(){const t=new Date(),dow=t.getDay(),m=new Date(t);m.setDate(t.g
 function moDates(){const t=new Date(),r=[];for(let i=29;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);r.push(d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate()))}return r}
 function bmr(w,h,a,g){return g==='m'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161}
 function latestW(){const ds=Object.keys(E).sort().reverse();for(const d of ds)if(E[d]?.health?.weight)return E[d].health.weight;return null}
-function calcG(pro,dt){const cw=latestW()||pro.weight;const b=bmr(cw,pro.height,pro.age,pro.gender);const base=Math.round(b*(pro.activity||1.2));const ex=spEx(dt||'geen'),tdee=base+ex;const dp={rustig:.15,normaal:.20,snel:.25}[pro.tempo||'normaal']||.20;let cal=tdee;if(pro.goalWeight&&cw){if(pro.goalWeight<cw)cal=Math.round(tdee*(1-dp));else if(pro.goalWeight>cw)cal=Math.round(tdee*1.1)}return{bmr:Math.round(b),tdee,cal,prot:Math.round(cw*1.8),water:Math.round(cw*.033*10)/10,sleep:8,dp,ex,cw}}
+function calcG(pro,dt){const cw=latestW()||pro.weight;const b=bmr(cw,pro.height,pro.age,pro.gender);const base=Math.round(b*(pro.activity||1.2));const ex=spEx(dt||'geen'),tdee=base+ex;const dp={rustig:.15,normaal:.20,snel:.25}[pro.tempo||'normaal']||.20;let cal=tdee;if(pro.goalWeight&&cw){if(pro.goalWeight<cw)cal=Math.round(tdee*(1-dp));else if(pro.goalWeight>cw)cal=Math.round(tdee*1.1)}return{bmr:Math.round(b),tdee,cal,prot:Math.round(cw*1.8),water:Math.round(cw*.033*10)/10,sleep:7.5,dp,ex,cw}}
 function getGoals(){const g={};const dt=E[selD]?.dayPlan||'geen';if(S.profile){const a=calcG(S.profile,dt);g.cal=a.cal;g.prot=a.prot;g.water=a.water;g.sleep=a.sleep;g._a=a}if(S.goalCal)g.cal=S.goalCal;if(S.goalProt)g.prot=S.goalProt;if(S.goalWater)g.water=S.goalWater;if(S.goalSleep)g.sleep=S.goalSleep;return g}
 function foodTotals(dk){const dd=E[dk];if(!dd?.meals)return{cal:0,prot:0,carbs:0,fat:0};let c=0,p=0,k=0,f=0;MEALS.forEach(m=>{const ml=dd.meals[m];if(!ml)return;c+=ml.cal||0;p+=ml.prot||0;k+=ml.carbs||0;f+=ml.fat||0});return{cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f)}}
 
@@ -273,20 +273,20 @@ function rFoodForm(){const el=document.getElementById('foodForm');if(!el)return;
   MEALS.map(m=>{const ml=meals[m]||{};const hasData=ml.cal||ml.prot;const icon={ontbijt:'🌅',lunch:'☀️',avondeten:'🌙',snacks:'🍿'}[m];
     return'<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;font-weight:600">'+icon+' '+m.charAt(0).toUpperCase()+m.slice(1)+'</span>'+(hasData?'<span style="font-size:12px;font-weight:600;color:var(--ac)">'+ml.cal+' kcal</span>':'')+'</div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="fm_'+m+'_c" value="'+(ml.cal||'')+'" inputmode="numeric" placeholder="0"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="fm_'+m+'_p" value="'+(ml.prot||'')+'" inputmode="numeric" placeholder="0"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="fm_'+m+'_k" value="'+(ml.carbs||'')+'" inputmode="numeric" placeholder="0"></div><div class="fld"><label>Vet (g)</label><input type="number" id="fm_'+m+'_f" value="'+(ml.fat||'')+'" inputmode="numeric" placeholder="0"></div></div><button class="btn" onclick="saveMeal(\''+m+'\')" style="font-size:12px;padding:7px">Opslaan '+icon+'</button></div>'}).join('')}
 
-async function saveMeal(m){const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].meals)E[dk].meals={};
-  const c=parseFloat(document.getElementById('fm_'+m+'_c')?.value)||0;
-  const p=parseFloat(document.getElementById('fm_'+m+'_p')?.value)||0;
-  const k=parseFloat(document.getElementById('fm_'+m+'_k')?.value)||0;
-  const f=parseFloat(document.getElementById('fm_'+m+'_f')?.value)||0;
-  if(!c&&!p&&!k&&!f){delete E[dk].meals[m]}else{E[dk].meals[m]={cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f),_ts:Date.now()}}
-  await saveRaw(dk);render();toast(m+' opgeslagen ✓')}
+async function saveMeal(triggered){const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].meals)E[dk].meals={};
+  // Save ALL visible meal inputs to prevent data loss
+  MEALS.forEach(m=>{const ce=document.getElementById('fm_'+m+'_c');if(!ce)return;
+    const c=parseFloat(ce.value)||0,p=parseFloat(document.getElementById('fm_'+m+'_p')?.value)||0;
+    const k=parseFloat(document.getElementById('fm_'+m+'_k')?.value)||0,f=parseFloat(document.getElementById('fm_'+m+'_f')?.value)||0;
+    if(!c&&!p&&!k&&!f){delete E[dk].meals[m]}else{E[dk].meals[m]={cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f),_ts:Date.now()}}});
+  await saveRaw(dk);render();toast(triggered+' opgeslagen ✓')}
 
 function closeP(){document.getElementById('pan').classList.remove('open');document.getElementById('panOv').classList.remove('open');portionItem=null}
 
 // Render
-function render(){rDateNav();const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rCharts();rBio()}else if(id==='tabRapport')rWeekReport();else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm()}
+function render(){rDateNav();const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rCharts();rBio()}else if(id==='tabRapport'){rWeekReport();rCoachAnalysis()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm()}
 
-function rHome(){rDateNav();rSetupBnr();rStreak();rQuote();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rRecomp();rCats();rWeekGoalCard();rBadgeCard();rConclusion()}
+function rHome(){rDateNav();rSetupBnr();rStreak();rQuote();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rRecomp();rCats();rFase();rWeekGoalCard();rBadgeCard();rConclusion()}
 function rSetupBnr(){document.getElementById('setupBnr').innerHTML=!S.profile?'<div class="card tap" onclick="goTab(\'Set\')" style="background:var(--ol)"><strong style="font-size:13px">⚡ Vul je profiel in</strong></div>':''}
 
 // Streak
@@ -326,7 +326,7 @@ function checkPB(){const pbs=[];const streak=calcStreak();const allStreaks=(S._p
   return pbs}
 
 // === WEEKDOELEN ===
-function getWeekGoals(){return S.weekGoals||{kracht:3,cardio:4,stappen:50000,slaap:7}}
+function getWeekGoals(){return S.weekGoals||{kracht:3,cardio:4,stappen:50000,slaap:7.5}}
 function checkWeekGoals(){const wg=getWeekGoals();const dates=wkDates();let kraft=0,cardio=0,totalSteps=0,totalSleep=0,sleepDays=0;
   dates.forEach(d=>{const dd=E[d];if(!dd)return;const p=dd.dayPlan;if(p==='kracht'||p==='kracht_cardio')kraft++;if(p==='cardio'||p==='kracht_cardio')cardio++;if(dd.sport?.steps)totalSteps+=dd.sport.steps;if(dd.sleep?.hours){totalSleep+=dd.sleep.hours;sleepDays++}});
   const avgSleep=sleepDays?totalSleep/sleepDays:0;
@@ -476,6 +476,63 @@ function rHist(){const el=document.getElementById('histList');if(!el)return;cons
   if((hFilt==='all'||hFilt==='sleep')&&dd.sleep){h+='<div class="hi"><div><div style="font-weight:500;font-size:12px">😴 Slaap</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+(dd.sleep.hours||'?')+'u · kwaliteit:'+(dd.sleep.quality||'?')+'/5</div></div>'}
   if(hFilt==='all'||hFilt==='mental'){['ochtend','middag','avond'].forEach(sl=>{const m=dd['mental_'+sl];if(!m)return;h+='<div class="hi"><div><div style="font-weight:500;font-size:12px">🧠 '+sl+'</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">stemming:'+m.mood+'/5 energie:'+m.energy+'/5</div></div>'})}
 });el.innerHTML=h||'<div class="empty"><div class="ej">🔍</div><p>Geen resultaten.</p></div>'}
+
+// === FASE TRACKER ===
+function rFase(){const el=document.getElementById('faseCard');if(!el||!S.profile)return void(el&&(el.innerHTML=''));
+  // Calculate which week we're in since start
+  const startDate=S.faseStart||S.profile._created||tdy();if(!S.faseStart){S.faseStart=tdy();saveS()}
+  const faseLen=S.faseCutLen||8,breakLen=S.faseBreakLen||2;
+  const totalCycle=faseLen+breakLen;
+  const daysSince=Math.floor((new Date().getTime()-new Date(startDate+'T12:00:00').getTime())/(1000*60*60*24));
+  const cycleDay=daysSince%((faseLen+breakLen)*7);
+  const weekInCycle=Math.floor(cycleDay/7)+1;
+  const inCut=weekInCycle<=faseLen;
+  const fase=inCut?'Cut':'Onderhoud';
+  const weekNum=inCut?weekInCycle:weekInCycle-faseLen;
+  const totalWeeks=inCut?faseLen:breakLen;
+  const pct=Math.round(weekNum/totalWeeks*100);
+  const col=inCut?'var(--ac)':'var(--bl)';
+  const emoji=inCut?'🔥':'🛋️';
+  el.innerHTML='<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:12px;font-weight:600">'+emoji+' '+fase+'-fase</div><div style="font-size:11px;color:var(--tm)">Week '+weekNum+' / '+totalWeeks+'</div></div><div class="gtr" style="margin-top:6px"><div class="gf" style="width:'+pct+'%;background:'+col+'"></div></div>'+(inCut&&weekNum>=faseLen-1?'<div style="font-size:11px;color:var(--or);margin-top:4px">⚠️ Bijna tijd voor onderhoudsfase — lichaam herstellen</div>':'')+'</div>'}
+
+// === COACH ANALYSIS (rule-based) ===
+function rCoachAnalysis(){const el=document.getElementById('coachAnalysis');if(!el)return;
+  const dates=wkDates();const g=getGoals();const tips=[];
+  let cals=[],prots=[],sleeps=[],sportDays=0,trainDays=[];
+  dates.forEach(d=>{const dd=E[d];if(!dd)return;
+    const ft=foodTotals(d);if(ft.cal)cals.push({d,v:ft.cal});if(ft.prot)prots.push({d,v:ft.prot});
+    if(dd.sleep?.hours)sleeps.push({d,v:dd.sleep.hours});
+    if(dd.dayPlan&&dd.dayPlan!=='geen'){sportDays++;trainDays.push(d)}
+  });
+  // 1. Protein on training days
+  if(trainDays.length&&g.prot){const lowProt=trainDays.filter(d=>{const ft=foodTotals(d);return ft.prot<g.prot*.9});
+    if(lowProt.length)tips.push({t:'🥩 Eiwit te laag op '+lowProt.length+' trainingsdag'+(lowProt.length>1?'en':'')+'. Eet minimaal '+g.prot+'g op dagen dat je traint — essentieel voor spierherstel.',p:3})}
+  // 2. Sleep quality after heavy training
+  if(trainDays.length){trainDays.forEach(td=>{const next=new Date(td+'T12:00:00');next.setDate(next.getDate()+1);const nk=next.getFullYear()+'-'+P(next.getMonth()+1)+'-'+P(next.getDate());const ns=E[nk]?.sleep;if(ns&&ns.hours<7)tips.push({t:'😴 Na training op '+fmtD(td)+' sliep je maar '+ns.hours+'u. Probeer na zware training minimaal 7.5u te slapen.',p:2})})}
+  // 3. Calorie consistency
+  if(cals.length>=3){const avg=cals.reduce((a,x)=>a+x.v,0)/cals.length;const spread=cals.some(x=>Math.abs(x.v-avg)>400);
+    if(spread)tips.push({t:'📊 Je calorieën variëren sterk (>400 kcal verschil). Probeer consistenter te eten — grote schommelingen verstoren je stofwisseling.',p:2})}
+  // 4. Caffeine after 14:00
+  dates.forEach(d=>{const dd=E[d];if(dd?.drinks?.koffie&&dd.sleep?.quality<=2){
+    tips.push({t:'☕ Op '+fmtD(d)+' dronk je koffie en sliep je slecht. Probeer koffie voor 14:00 te houden.',p:1})}});
+  // 5. Too few training days
+  const wg=getWeekGoals();if(sportDays<wg.kracht&&dates.filter(d=>E[d]).length>=5)tips.push({t:'🏋️ Pas '+sportDays+'x getraind deze week (doel: '+wg.kracht+'x kracht). Probeer nog een training in te plannen.',p:2});
+  // 6. Not enough steps
+  const totalSteps=dates.reduce((a,d)=>a+(E[d]?.sport?.steps||0),0);
+  if(totalSteps<wg.stappen*.5&&dates.filter(d=>E[d]?.sport?.steps).length>=3)tips.push({t:'👟 '+Math.round(totalSteps/1000)+'k stappen deze week (doel: '+Math.round(wg.stappen/1000)+'k). Probeer vaker te wandelen — NEAT is cruciaal voor vetverbranding.',p:2});
+  // 7. Plateau advice
+  const weights=Object.keys(E).sort().reverse().filter(d=>E[d]?.health?.weight).slice(0,21).map(d=>E[d].health.weight);
+  if(weights.length>=14){const r7=weights.slice(0,7),r14=weights.slice(7,14);const a7=r7.reduce((a,b)=>a+b,0)/r7.length,a14=r14.reduce((a,b)=>a+b,0)/r14.length;
+    if(Math.abs(a7-a14)<0.3)tips.push({t:'⚠️ Plateau gedetecteerd (2+ weken stabiel). Opties: verlaag kcal met 100/dag, of verhoog dagelijkse stappen met 2000.',p:3,adjust:true})}
+
+  tips.sort((a,b)=>b.p-a.p);
+  if(!tips.length){el.innerHTML='<div class="card" style="padding:14px;text-align:center"><div style="font-size:24px;margin-bottom:4px">✅</div><div style="font-size:13px;font-weight:600">Alles op koers!</div><div style="font-size:11px;color:var(--tm)">Je coach heeft deze week geen opmerkingen.</div></div>';return}
+  el.innerHTML='<div class="st">🤖 Coach analyse</div>'+tips.slice(0,5).map(t=>'<div class="card" style="padding:10px 14px;font-size:12px;line-height:1.5">'+esc(t.t)+(t.adjust?'<br><button class="btn" onclick="adjustGoals()" style="margin-top:6px;font-size:11px;padding:6px">📉 Pas doelen aan (-100 kcal)</button>':'')+'</div>').join('')}
+
+async function adjustGoals(){if(!S.profile)return;
+  // Lower calories by 100
+  const cur=getGoals();const newCal=(cur.cal||2000)-100;
+  S.goalCal=newCal;await saveS();render();toast('Doel verlaagd naar '+newCal+' kcal')}
 
 // Nav
 function tab(name,btn){document.querySelectorAll('.tv').forEach(t=>t.classList.remove('on'));document.getElementById('tab'+name).classList.add('on');document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));if(btn)btn.classList.add('on');document.getElementById('moreMenu').classList.remove('show');render()}
