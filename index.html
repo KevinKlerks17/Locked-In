@@ -1,0 +1,434 @@
+<!DOCTYPE html><html lang="nl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Locked In"><meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<title>Locked In 💪🏼</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.12/dist/umd/supabase.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f0;--sf:#fff;--sf2:#eceae3;--tx:#1a1a1a;--tm:#6b6b6b;--ac:#2d7a4f;--al:#e8f5ee;--dn:#c0392b;--dl:#fce8e6;--bl:#2980b9;--bll:#e8f4fc;--pr:#7c3aed;--pl:#f0ebff;--or:#e67e22;--ol:#fef3e2;--bd:#e0ddd6;--r:12px;--sh:0 1px 3px rgba(0,0,0,.06);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121212;--sf:#1e1e1e;--sf2:#2a2a2a;--tx:#e8e8e8;--tm:#999;--ac:#4eca7a;--al:#1a3326;--dn:#e74c3c;--dl:#3a1a1a;--bl:#5dade2;--bll:#1a2a3a;--pr:#a78bfa;--pl:#2a1a4a;--or:#f0a040;--ol:#3a2a1a;--bd:#333;--sh:0 1px 3px rgba(0,0,0,.3)}}
+:root[data-theme=dark]{--bg:#121212;--sf:#1e1e1e;--sf2:#2a2a2a;--tx:#e8e8e8;--tm:#999;--ac:#4eca7a;--al:#1a3326;--dn:#e74c3c;--dl:#3a1a1a;--bl:#5dade2;--bll:#1a2a3a;--pr:#a78bfa;--pl:#2a1a4a;--or:#f0a040;--ol:#3a2a1a;--bd:#333;--sh:0 1px 3px rgba(0,0,0,.3)}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.login h1{font-family:'DM Serif Display',serif;font-size:36px;margin-bottom:4px}
+.login .sub{color:var(--tm);font-size:14px;margin-bottom:32px}
+.lbox{width:100%;max-width:340px;background:var(--sf);border-radius:16px;padding:24px;border:1px solid var(--bd)}
+.lbox h2{font-size:18px;font-weight:600;margin-bottom:16px}
+.ltog{margin-top:14px;font-size:13px;color:var(--tm)}.ltog a{color:var(--ac);cursor:pointer;font-weight:500}
+.lerr{color:var(--dn);font-size:13px;margin-top:8px}.lsuc{color:var(--ac);font-size:13px;margin-top:8px}
+.app{display:none}
+.hdr{padding:12px 20px 4px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.hdr-top{display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;letter-spacing:-.5px}
+.ubar{font-size:10px;color:var(--tm);display:flex;align-items:center;gap:8px}
+.ubar button{font-size:10px;color:var(--dn);background:none;border:none;cursor:pointer;font-family:inherit;font-weight:500}
+.dnav{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 0}
+.dnav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.dnav button:disabled{opacity:.3}.dnav .dtext{font-size:13px;font-weight:600;min-width:140px;text-align:center;cursor:pointer}
+.cnt{padding:0 16px 20px;max-width:600px;margin:0 auto}
+.tv{display:none}.tv.on{display:block}.st{font-size:14px;font-weight:600;margin:16px 0 8px}
+.card{background:var(--sf);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh);border:1px solid var(--bd);margin-bottom:8px;position:relative}
+.card.tap{cursor:pointer;transition:transform .15s}.card.tap:active{transform:scale(.98)}
+.card.saved{animation:sf .6s ease}@keyframes sf{0%{box-shadow:0 0 0 0 rgba(45,122,79,.4)}50%{box-shadow:0 0 0 6px rgba(45,122,79,.15)}100%{box-shadow:var(--sh)}}
+.fld{margin-bottom:11px}.fld label{display:block;font-size:11px;font-weight:500;color:var(--tm);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;font-size:16px;font-family:inherit;background:var(--bg);color:var(--tx);-webkit-appearance:none}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--ac)}
+.fld textarea{resize:vertical;min-height:48px}.fr{display:flex;gap:8px}.fr .fld{flex:1}
+.rat{display:flex;gap:4px}
+.rat button{flex:1;padding:7px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit}
+.rat button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn{width:100%;padding:11px;background:var(--ac);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}.btn:disabled{opacity:.5}
+.info{background:var(--al);border-radius:10px;padding:10px;font-size:12px;line-height:1.5;margin:10px 0}
+/* Streak */
+.streak{display:flex;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(135deg,var(--ol),var(--al));border-radius:var(--r);margin-bottom:8px;border:1px solid var(--bd)}
+.streak .fire{font-size:24px;line-height:1}.streak .num{font-size:20px;font-weight:700}.streak .lbl{font-size:11px;color:var(--tm)}
+/* Weight hero */
+.whero{text-align:center;padding:14px;margin-bottom:8px;background:linear-gradient(135deg,var(--al),var(--bll));border:1px solid var(--bd);border-radius:var(--r)}
+.whero .wcur{font-size:34px;font-weight:700;line-height:1}.whero .wunit{font-size:13px;color:var(--tm)}
+.whero .wbar{margin:8px auto 4px;max-width:280px}
+.whero .wlabels{display:flex;justify-content:space-between;font-size:10px;color:var(--tm);max-width:280px;margin:0 auto}
+.whero .wchange{font-size:11px;margin-top:4px;font-weight:500}
+.gtr{height:5px;background:var(--sf2);border-radius:3px;overflow:hidden}.gf{height:100%;border-radius:3px;transition:width .4s}
+/* Quick weight */
+.qw{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.qw input{flex:1;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;font-size:16px;background:var(--bg);color:var(--tx);font-family:inherit;-webkit-appearance:none}
+.qw input:focus{outline:none;border-color:var(--ac)}
+.qw button{padding:9px 16px;border:none;border-radius:10px;background:var(--ac);color:#fff;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}
+/* Plan */
+.popt{display:flex;gap:5px;flex-wrap:wrap}
+.po{flex:1;min-width:calc(50% - 3px);padding:8px;border:2px solid var(--bd);border-radius:10px;background:var(--sf);cursor:pointer;text-align:center;transition:all .15s;font-family:inherit;color:var(--tx);font-size:12px;font-weight:500}
+.po:active{transform:scale(.97)}.po.on{border-color:var(--ac);background:var(--al)}
+.po .pi{font-size:18px;margin-bottom:1px}.po .pl{font-size:10px}.po .ps{font-size:9px;color:var(--tm);margin-top:1px}
+.pkcal{text-align:center;margin-top:6px;padding:6px;background:var(--al);border-radius:8px;font-size:12px;font-weight:500;color:var(--ac)}
+/* Drinks */
+.dbar{display:flex;gap:8px;justify-content:center;padding:8px 0}
+.dbtn{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;border:none;background:none;font-family:inherit;color:var(--tx);transition:transform .1s;min-width:55px}
+.dbtn:active{transform:scale(.88)}
+.dbtn .di{font-size:22px}.dbtn .dl{font-size:8px;color:var(--tm)}.dbtn .dv{font-size:14px;font-weight:700}
+/* Goal bars */
+.gbars{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.gb{flex:1;min-width:calc(50% - 3px);background:var(--sf);border-radius:10px;padding:7px 10px;border:1px solid var(--bd)}
+.gb .gl{font-size:9px;color:var(--tm);margin-bottom:2px}
+.gb .gv{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.gb .gc{font-size:15px;font-weight:700}.gb .gt{font-size:9px;color:var(--tm)}
+/* Compact cards row */
+.crow{display:flex;gap:6px;margin-bottom:8px}
+.crow .card{flex:1;margin-bottom:0;text-align:center;padding:10px 8px}
+/* Category cards */
+.cc{display:flex;align-items:center;gap:10px}
+.ci{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.cinfo{flex:1;min-width:0}.cinfo .cn{font-weight:600;font-size:13px}.cinfo .cs{font-size:11px;color:var(--tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cinfo .cts{font-size:9px;color:var(--tm);margin-top:1px}
+.cst{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500;flex-shrink:0}
+.cst.d{background:var(--al);color:var(--ac)}.cst.e{background:var(--sf2);color:var(--tm)}
+/* Conclusion */
+.concl{padding:12px;text-align:center}.concl .cgrade{font-size:36px;font-weight:700;margin-bottom:4px}.concl .ctxt{font-size:12px;color:var(--tm);line-height:1.5;text-align:left}
+/* Mental slots */
+.mental-slots{display:flex;gap:5px;margin-top:6px}
+.mslot{flex:1;padding:6px 4px;border:2px solid var(--bd);border-radius:10px;text-align:center;cursor:pointer;font-family:inherit;background:var(--sf);color:var(--tx);font-size:11px;font-weight:500;transition:all .15s}
+.mslot.filled{border-color:var(--ac);background:var(--al)}
+.mslot .ms-icon{font-size:14px}.mslot .ms-label{font-size:9px;margin-top:1px}.mslot .ms-mood{font-size:14px;margin-top:2px}
+/* Food search */
+.fsearch{position:relative;margin-bottom:12px}
+.fsearch input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--bd);border-radius:10px;font-size:15px;font-family:inherit;background:var(--bg);color:var(--tx)}
+.fsearch input:focus{outline:none;border-color:var(--ac)}
+.fsearch .ficon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--tm);font-size:16px}
+.fresults{max-height:300px;overflow-y:auto;border:1px solid var(--bd);border-radius:10px;background:var(--sf);margin-bottom:8px}
+.fresult{padding:10px 12px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .1s}
+.fresult:hover,.fresult:active{background:var(--sf2)}
+.fresult:last-child{border-bottom:none}
+.fresult .fn{font-size:13px;font-weight:500}.fresult .fm{font-size:11px;color:var(--tm)}
+/* Meal groups */
+.mgroup{margin-bottom:14px}
+.mgroup .mg-hdr{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:13px;font-weight:600}
+.mgroup .mg-items{font-size:12px;color:var(--tm)}
+.mg-item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--sf2)}
+.mg-item:last-child{border-bottom:none}
+.mg-total{display:flex;justify-content:space-between;padding:6px 0;font-weight:600;font-size:13px;border-top:2px solid var(--bd);margin-top:4px}
+/* Portion modal */
+.portion{padding:14px}
+.portion .pname{font-size:15px;font-weight:600;margin-bottom:4px}
+.portion .pmacro{font-size:12px;color:var(--tm);margin-bottom:12px}
+.portion .prow{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.portion .prow label{font-size:12px;min-width:50px;color:var(--tm)}
+.portion .prow input{flex:1}
+/* Favs */
+.favs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.fav{padding:5px 10px;border:1px solid var(--bd);border-radius:20px;font-size:11px;cursor:pointer;background:var(--sf);font-family:inherit;color:var(--tx);transition:all .1s}
+.fav:active{transform:scale(.95);background:var(--al)}
+/* Panels */
+.pov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}.pov.open{opacity:1;pointer-events:auto}
+.pan{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-radius:20px 20px 0 0;z-index:51;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:88vh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.pan.open{transform:translateY(0)}.phan{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:10px auto 0}
+.phdr{padding:12px 20px 8px;display:flex;align-items:center;justify-content:space-between}
+.phdr h2{font-size:16px;font-weight:600}.phdr button{background:none;border:none;font-size:14px;color:var(--ac);font-weight:600;cursor:pointer;padding:4px 8px}
+.pbdy{padding:0 20px}
+/* Charts */
+.chrt{background:var(--sf);border-radius:var(--r);padding:12px;border:1px solid var(--bd);margin-bottom:8px}
+.chrt .ct{font-size:11px;font-weight:600;margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:70px}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar{width:100%;border-radius:3px 3px 0 0;min-height:2px;transition:height .3s}
+.blbl{font-size:8px;color:var(--tm)}.bval{font-size:8px;font-weight:600}
+.wg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}
+.wd{text-align:center;padding:5px 0;border-radius:8px;cursor:pointer}.wd:hover{background:var(--sf2)}
+.wd.today{background:var(--al)}.wd.sel{background:var(--ac);color:#fff}
+.wd .dn{font-size:9px;color:var(--tm);text-transform:uppercase}.wd.sel .dn{color:rgba(255,255,255,.7)}
+.wd .dnum{font-size:14px;font-weight:600;margin-top:1px}
+.wd .dd{display:flex;gap:2px;justify-content:center;margin-top:2px;min-height:4px}
+.wd .dot{width:4px;height:4px;border-radius:50%}
+.ttog{display:flex;gap:4px;margin-bottom:10px}
+.tb{padding:4px 12px;border:1px solid var(--bd);border-radius:20px;background:var(--sf);color:var(--tm);font-size:11px;font-weight:500;cursor:pointer;font-family:inherit}.tb.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.radar{text-align:center;padding:14px}.rbig{font-size:34px;font-weight:700;color:var(--ac)}.rlbl{font-size:12px;color:var(--tm)}
+.rsig{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px}.rsig .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.fbtn{padding:4px 12px;border:1px solid var(--bd);border-radius:20px;background:var(--sf);color:var(--tm);font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:inherit}.fbtn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.hi{padding:8px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}.hi:last-child{border-bottom:none}
+.empty{text-align:center;padding:30px 20px;color:var(--tm)}.empty .ej{font-size:32px;margin-bottom:6px}.empty p{font-size:13px}
+.crsp{background:var(--sf);border-radius:var(--r);padding:12px;border:1px solid var(--bd);margin-bottom:8px;font-size:13px;line-height:1.5}
+.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.photos img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)}
+.bnav{position:fixed;bottom:0;left:0;right:0;height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--sf);border-top:1px solid var(--bd);display:flex;z-index:40}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--tm);font-size:9px;font-weight:500;border:none;background:none;padding:0}.ni.on{color:var(--ac)}.ni svg{width:20px;height:20px}
+/* More menu */
+.more-menu{position:fixed;bottom:calc(60px + env(safe-area-inset-bottom,0px));right:16px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:45;display:none;overflow:hidden}
+.more-menu.show{display:block}
+.mm-item{padding:12px 20px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--sf2);font-family:inherit;color:var(--tx);background:none;border-left:none;border-right:none;border-top:none;width:100%}
+.mm-item:last-child{border-bottom:none}.mm-item:active{background:var(--sf2)}
+</style>
+</head>
+<body>
+<div class="login" id="loginScreen"><h1>Locked In 💪🏼</h1><div class="sub">Jouw gezondheid, op één plek</div>
+<div class="lbox"><h2 id="authTitle">Inloggen</h2>
+<div class="fld"><label>Email</label><input type="email" id="authEmail" placeholder="je@email.com"></div>
+<div class="fld"><label>Wachtwoord</label><input type="password" id="authPass" placeholder="Min. 6 tekens"></div>
+<button class="btn" onclick="doAuth()" id="authBtn">Inloggen</button>
+<div id="authMsg"></div>
+<div class="ltog"><span id="aTogT">Nog geen account?</span> <a onclick="togAuth()" id="aTogL">Registreren</a></div></div></div>
+
+<div class="app" id="appWrap">
+<div class="hdr"><div class="hdr-top"><h1>Locked In 💪🏼</h1><div class="ubar"><span id="uEmail"></span><button onclick="doLogout()">Uit</button></div></div>
+<div class="dnav"><button onclick="navDay(-1)">‹</button><div class="dtext" id="dateNav" onclick="goToday()"></div><button onclick="navDay(1)" id="navFwd">›</button></div></div>
+<div class="cnt">
+<!-- Home -->
+<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="streakBar"></div><div id="conclusionCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
+<div class="crow"><div class="card" id="herstelMini"></div><div class="card" id="sleepMini"></div></div>
+<div id="recompCard"></div>
+<div class="cats" id="catCards"></div></div>
+<!-- Voeding -->
+<div class="tv" id="tabFood"><div id="foodDrinks"></div><div class="st" style="margin-top:0">🍽️ Voeding loggen</div>
+<div class="fsearch"><span class="ficon">🔍</span><input type="search" id="foodSearch" placeholder="Zoek product..." oninput="searchFood(this.value)"></div>
+<div id="foodResults"></div><div id="favBar"></div>
+<div id="mealGroups"></div><div id="foodTotal"></div></div>
+<!-- Gezondheid -->
+<div class="tv" id="tabHealth"><div class="st" style="margin-top:0">💚 Gezondheid</div><div id="healthForm"></div></div>
+<!-- Mentaal -->
+<div class="tv" id="tabMental"><div class="st" style="margin-top:0">😴 Slaap</div><div id="sleepForm"></div><div class="st">🧠 Mentaal</div><div id="mentalForm"></div></div>
+<!-- More submenu pages -->
+<div class="tv" id="tabTrends"><div class="st" style="margin-top:0">📊 Trends</div><div class="wg" id="weekGrid"></div><div class="ttog"><button class="tb on" onclick="setTr('week',this)">Week</button><button class="tb" onclick="setTr('month',this)">Maand</button></div><div id="charts"></div><div id="bioRadar"></div></div>
+<div class="tv" id="tabRapport"><div class="st" style="margin-top:0">📋 Rapport</div><div id="weekReport"></div>
+<div class="st">Coach Export</div><div class="fld"><select id="expPer"><option value="7">7 dagen</option><option value="14">14 dagen</option><option value="30">30 dagen</option></select></div>
+<div class="fld"><textarea id="coachQ" placeholder="Voeg een vraag toe" style="min-height:48px"></textarea></div>
+<button class="btn" onclick="expCoach()">📋 Kopieer</button><div id="expPrev" style="margin-top:8px"></div>
+<div class="st">Backup</div><button class="btn" onclick="expJSON()" style="background:var(--bl);margin-bottom:8px">💾 Download</button>
+<div class="fld"><label>Import</label><input type="file" accept=".json" onchange="impJSON(this)" style="font-size:12px"></div></div>
+<div class="tv" id="tabHist"><div class="st" style="margin-top:0">📜 Historie</div>
+<div style="display:flex;gap:5px;margin-bottom:10px;overflow-x:auto"><button class="fbtn on" onclick="fHist('all',this)">Alles</button><button class="fbtn" onclick="fHist('health',this)">Gezondheid</button><button class="fbtn" onclick="fHist('food',this)">Eten</button><button class="fbtn" onclick="fHist('drinks',this)">Drinken</button><button class="fbtn" onclick="fHist('sleep',this)">Slaap</button><button class="fbtn" onclick="fHist('mental',this)">Mentaal</button></div><div id="histList"></div></div>
+<div class="tv" id="tabSet"><div class="st" style="margin-top:0">⚙️ Instellingen</div><div id="settingsForm"></div></div>
+</div>
+<!-- Portion panel -->
+<div class="pov" id="panOv" onclick="closeP()"></div>
+<div class="pan" id="pan"><div class="phan"></div><div class="phdr"><h2 id="panTi"></h2><button onclick="savePortion()" id="panSave">Toevoegen</button></div><div class="pbdy" id="panBd"></div></div>
+<!-- More menu -->
+<div class="more-menu" id="moreMenu">
+<button class="mm-item" onclick="goTab('Trends')">📊 Trends</button>
+<button class="mm-item" onclick="goTab('Rapport')">📋 Rapport</button>
+<button class="mm-item" onclick="goTab('Hist')">📜 Historie</button>
+<button class="mm-item" onclick="goTab('Set')">⚙️ Instellingen</button>
+</div>
+<!-- Nav -->
+<div class="bnav">
+<button class="ni on" onclick="tab('Home',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+<button class="ni" onclick="tab('Food',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Voeding</button>
+<button class="ni" onclick="tab('Health',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>Gezondheid</button>
+<button class="ni" onclick="tab('Mental',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>Mentaal</button>
+<button class="ni" onclick="toggleMore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>Meer</button>
+</div></div>
+
+<script>
+const SB_URL='https://xkztxecdpjhqngzhagzp.supabase.co',SB_KEY='sb_publishable_P2TgKptOXD3WLwm2pqXm_Q_x3DoCXnv';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+let U=null,E={},S={},selD=tdy(),trM='week',curMeal='lunch',portionItem=null;
+const SP=[{v:'geen',l:'Geen sport',i:'🛋️',ex:0},{v:'cardio',l:'Cardio (30m)',i:'🏃',ex:200},{v:'kracht',l:'Kracht (45m)',i:'🏋️',ex:300},{v:'kracht_cardio',l:'Kracht+Cardio (75m)',i:'💪',ex:450}];
+const DRINKS=[{k:'water',l:'Water',i:'💧',ml:250},{k:'thee',l:'Thee',i:'🍵',ml:500},{k:'koffie',l:'Koffie',i:'☕',ml:250},{k:'eiwit',l:'Eiwit',i:'🥛',ml:500}];
+const DN=['zo','ma','di','wo','do','vr','za'],MNF=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const MEALS=['ontbijt','lunch','avondeten','snacks'];
+
+function tdy(){const d=new Date();return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())}
+function P(n){return String(n).padStart(2,'0')}
+function fmtD(s){const d=new Date(s+'T12:00:00');return d.getDate()+' '+MNF[d.getMonth()]}
+function fmtDFull(s){const d=new Date(s+'T12:00:00');return DN[d.getDay()]+' '+d.getDate()+' '+MNF[d.getMonth()]}
+function esc(s){if(!s)return '';const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function spEx(t){return(SP.find(s=>s.v===t)||{}).ex||0}
+function wkDates(){const t=new Date(),dow=t.getDay(),m=new Date(t);m.setDate(t.getDate()-((dow+6)%7));const r=[];for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);r.push(d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate()))}return r}
+function moDates(){const t=new Date(),r=[];for(let i=29;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);r.push(d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate()))}return r}
+function bmr(w,h,a,g){return g==='m'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161}
+function latestW(){const ds=Object.keys(E).sort().reverse();for(const d of ds)if(E[d]?.health?.weight)return E[d].health.weight;return null}
+function calcG(pro,dt){const cw=latestW()||pro.weight;const b=bmr(cw,pro.height,pro.age,pro.gender);const base=Math.round(b*(pro.activity||1.2));const ex=spEx(dt||'geen'),tdee=base+ex;const dp={rustig:.15,normaal:.20,snel:.25}[pro.tempo||'normaal']||.20;let cal=tdee;if(pro.goalWeight&&cw){if(pro.goalWeight<cw)cal=Math.round(tdee*(1-dp));else if(pro.goalWeight>cw)cal=Math.round(tdee*1.1)}return{bmr:Math.round(b),tdee,cal,prot:Math.round(cw*1.8),water:Math.round(cw*.033*10)/10,sleep:8,dp,ex,cw}}
+function getGoals(){const g={};const dt=E[selD]?.dayPlan||'geen';if(S.profile){const a=calcG(S.profile,dt);g.cal=a.cal;g.prot=a.prot;g.water=a.water;g.sleep=a.sleep;g._a=a}if(S.goalCal)g.cal=S.goalCal;if(S.goalProt)g.prot=S.goalProt;if(S.goalWater)g.water=S.goalWater;if(S.goalSleep)g.sleep=S.goalSleep;return g}
+function foodTotals(dk){const dd=E[dk];if(!dd?.meals)return{cal:0,prot:0,carbs:0,fat:0,fiber:0};let c=0,p=0,k=0,f=0,fb=0;Object.values(dd.meals).forEach(items=>{if(!items)return;items.forEach(it=>{c+=it.cal||0;p+=it.prot||0;k+=it.carbs||0;f+=it.fat||0;fb+=it.fiber||0})});return{cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f),fiber:Math.round(fb)}}
+
+// Date nav
+function navDay(d){const c=new Date(selD+'T12:00:00');c.setDate(c.getDate()+d);const ns=c.getFullYear()+'-'+P(c.getMonth()+1)+'-'+P(c.getDate());if(ns>tdy())return;selD=ns;render()}
+function goToday(){selD=tdy();render()}
+function rDateNav(){const isT=selD===tdy();document.getElementById('dateNav').innerHTML=fmtDFull(selD)+(isT?' <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ac);vertical-align:middle;margin-left:4px"></span>':'');document.getElementById('navFwd').disabled=isT}
+
+// Auth
+let aMode='login';
+function togAuth(){aMode=aMode==='login'?'register':'login';document.getElementById('authTitle').textContent=aMode==='login'?'Inloggen':'Registreren';document.getElementById('authBtn').textContent=aMode==='login'?'Inloggen':'Account aanmaken';document.getElementById('aTogT').textContent=aMode==='login'?'Nog geen account?':'Al een account?';document.getElementById('aTogL').textContent=aMode==='login'?'Registreren':'Inloggen'}
+async function doAuth(){const em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPass').value,msg=document.getElementById('authMsg');if(!em||!pw){msg.innerHTML='<div class="lerr">Vul alles in.</div>';return}document.getElementById('authBtn').disabled=true;let r;if(aMode==='register'){r=await sb.auth.signUp({email:em,password:pw});if(!r.error){msg.innerHTML='<div class="lsuc">Account aangemaakt!</div>';document.getElementById('authBtn').disabled=false;return}}else{r=await sb.auth.signInWithPassword({email:em,password:pw})}if(r.error){msg.innerHTML='<div class="lerr">'+esc(r.error.message)+'</div>';document.getElementById('authBtn').disabled=false;return}U=r.data.user;showApp()}
+async function doLogout(){await sb.auth.signOut();U=null;E={};S={};document.getElementById('appWrap').style.display='none';document.getElementById('loginScreen').style.display='flex'}
+async function checkSess(){const{data}=await sb.auth.getSession();if(data.session){U=data.session.user;showApp()}}
+async function showApp(){document.getElementById('loginScreen').style.display='none';document.getElementById('appWrap').style.display='block';document.getElementById('uEmail').textContent=U.email;await loadD();render()}
+
+// DB
+async function loadD(){try{const c=localStorage.getItem('li_'+U.id);if(c){const p=JSON.parse(c);E=p.E||{};S=p.S||{}}}catch(e){}try{const{data:r}=await sb.from('entries').select('date_key,data').eq('user_id',U.id);if(r){E={};r.forEach(x=>{E[x.date_key]=x.data})}}catch(e){}try{const{data:r}=await sb.from('user_settings').select('data').eq('user_id',U.id).limit(1);if(r&&r[0])S=r[0].data}catch(e){}saveCache()}
+function saveCache(){try{localStorage.setItem('li_'+U.id,JSON.stringify({E,S}))}catch(e){}}
+async function saveRaw(dk){saveCache();try{await sb.from('entries').upsert({user_id:U.id,date_key:dk,data:E[dk],updated_at:new Date().toISOString()},{onConflict:'user_id,date_key'})}catch(e){}}
+async function saveS(){saveCache();try{await sb.from('user_settings').upsert({user_id:U.id,data:S,updated_at:new Date().toISOString()},{onConflict:'user_id'})}catch(e){}}
+
+// Sport plan
+async function setDP(type){const dk=selD;if(!E[dk])E[dk]={};E[dk].dayPlan=type;if(type!=='geen'){E[dk].sport={type,auto:true,steps:E[dk]?.sport?.steps||null}}else{const st=E[dk]?.sport?.steps;if(st)E[dk].sport={steps:st};else delete E[dk].sport}await saveRaw(dk);render();toast(SP.find(s=>s.v===type)?.l)}
+
+// Drinks
+async function addDrink(key){const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].drinks)E[dk].drinks={};E[dk].drinks[key]=(E[dk].drinks[key]||0)+1;const h=new Date().getHours();if(key==='koffie'&&h>=14)toast('☕ Cafeïne na 14:00 kan slaap beïnvloeden','⚠️');await saveRaw(dk);render()}
+async function subDrink(key){const dk=selD;if(!E[dk]?.drinks?.[key])return;E[dk].drinks[key]=Math.max(0,E[dk].drinks[key]-1);if(!E[dk].drinks[key])delete E[dk].drinks[key];await saveRaw(dk);render()}
+
+// Quick weight
+async function saveQW(){const v=document.getElementById('qwInput')?.value;if(!v)return;const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].health)E[dk].health={};E[dk].health.weight=parseFloat(v);E[dk].health._ts=Date.now();await saveRaw(dk);render();toast('Gewicht opgeslagen ✓');document.getElementById('qwInput').value=''}
+
+// Food search (Open Food Facts)
+let searchTimer=null;
+function searchFood(q){clearTimeout(searchTimer);if(q.length<2){document.getElementById('foodResults').innerHTML='';return}searchTimer=setTimeout(()=>doSearch(q),400)}
+async function doSearch(q){const el=document.getElementById('foodResults');el.innerHTML='<div style="padding:12px;text-align:center;color:var(--tm);font-size:12px">Zoeken...</div>';try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=10&fields=product_name,nutriments,brands,serving_size');const d=await r.json();if(!d.products?.length){el.innerHTML='<div style="padding:12px;text-align:center;color:var(--tm);font-size:12px">Geen resultaten</div>';return}el.innerHTML='<div class="fresults">'+d.products.filter(p=>p.product_name).map(p=>{const n=p.nutriments||{};return'<div class="fresult" onclick=\'pickFood('+JSON.stringify({name:p.product_name+(p.brands?' ('+p.brands+')':''),cal:Math.round(n['energy-kcal_100g']||0),prot:Math.round(n.proteins_100g||0),carbs:Math.round(n.carbohydrates_100g||0),fat:Math.round(n.fat_100g||0),fiber:Math.round(n.fiber_100g||0),serving:p.serving_size||''}).replace(/'/g,"\\'")+')\'><div class="fn">'+esc(p.product_name)+(p.brands?' <span style="color:var(--tm);font-weight:400">'+esc(p.brands)+'</span>':'')+'</div><div class="fm">'+Math.round(n['energy-kcal_100g']||0)+' kcal · '+Math.round(n.proteins_100g||0)+'g eiwit per 100g</div></div>'}).join('')+'</div>'}catch(e){el.innerHTML='<div style="padding:12px;text-align:center;color:var(--dn);font-size:12px">Zoeken mislukt. Check je internet.</div>'}}
+
+function pickFood(item){portionItem=item;document.getElementById('panTi').textContent='Toevoegen';document.getElementById('panSave').textContent='Toevoegen';document.getElementById('panBd').innerHTML='<div class="portion"><div class="pname">'+esc(item.name)+'</div><div class="pmacro">Per 100g: '+item.cal+' kcal · '+item.prot+'g eiwit · '+item.carbs+'g kh · '+item.fat+'g vet</div><div class="fld"><label>Hoeveelheid (gram)</label><input type="number" id="portionGrams" value="100" inputmode="numeric" onchange="updatePortionPreview()"></div><div id="portionPreview" style="font-size:13px;font-weight:600;padding:8px;background:var(--al);border-radius:8px;text-align:center;margin-bottom:12px">'+item.cal+' kcal · '+item.prot+'g eiwit</div><div class="fld"><label>Maaltijd</label><div class="rat" id="mealPick">'+MEALS.map(m=>'<button type="button" class="'+(m===curMeal?'on':'')+'" onclick="curMeal=\''+m+'\';document.querySelectorAll(\'#mealPick button\').forEach((b,i)=>b.classList.toggle(\'on\',i==='+MEALS.indexOf(m)+'))">'+m.charAt(0).toUpperCase()+m.slice(1)+'</button>').join('')+'</div></div></div>';document.getElementById('pan').classList.add('open');document.getElementById('panOv').classList.add('open')}
+
+function updatePortionPreview(){const g=parseFloat(document.getElementById('portionGrams')?.value)||100;const r=g/100;const el=document.getElementById('portionPreview');if(el&&portionItem)el.textContent=Math.round(portionItem.cal*r)+' kcal · '+Math.round(portionItem.prot*r)+'g eiwit · '+Math.round(portionItem.carbs*r)+'g kh · '+Math.round(portionItem.fat*r)+'g vet'}
+
+async function savePortion(){if(!portionItem)return;const g=parseFloat(document.getElementById('portionGrams')?.value)||100;const r=g/100;const item={name:portionItem.name,grams:g,cal:Math.round(portionItem.cal*r),prot:Math.round(portionItem.prot*r),carbs:Math.round(portionItem.carbs*r),fat:Math.round(portionItem.fat*r),fiber:Math.round(portionItem.fiber*r)};const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].meals)E[dk].meals={};if(!E[dk].meals[curMeal])E[dk].meals[curMeal]=[];E[dk].meals[curMeal].push(item);// Add to favorites
+if(!S.foodFavs)S.foodFavs=[];if(!S.foodFavs.find(f=>f.name===portionItem.name)){S.foodFavs.unshift({name:portionItem.name,cal:portionItem.cal,prot:portionItem.prot,carbs:portionItem.carbs,fat:portionItem.fat,fiber:portionItem.fiber});if(S.foodFavs.length>30)S.foodFavs=S.foodFavs.slice(0,30);saveS()}
+await saveRaw(dk);closeP();render();toast(esc(portionItem.name)+' toegevoegd');document.getElementById('foodSearch').value='';document.getElementById('foodResults').innerHTML=''}
+
+function closeP(){document.getElementById('pan').classList.remove('open');document.getElementById('panOv').classList.remove('open');portionItem=null}
+
+// Remove food item
+async function removeFood(meal,idx){const dk=selD;if(E[dk]?.meals?.[meal]){E[dk].meals[meal].splice(idx,1);if(!E[dk].meals[meal].length)delete E[dk].meals[meal];await saveRaw(dk);render();toast('Verwijderd')}}
+
+// Render
+function render(){rDateNav();const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rCharts();rBio()}else if(id==='tabRapport')rWeekReport();else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm()}
+
+function rHome(){rDateNav();rSetupBnr();rStreak();rConclusion();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rRecomp();rCats()}
+function rSetupBnr(){document.getElementById('setupBnr').innerHTML=!S.profile?'<div class="card tap" onclick="goTab(\'Set\')" style="background:var(--ol)"><strong style="font-size:13px">⚡ Vul je profiel in</strong></div>':''}
+
+// Streak
+function rStreak(){const el=document.getElementById('streakBar');if(!el)return;let streak=0;const now=new Date();for(let i=0;i<365;i++){const d=new Date(now);d.setDate(now.getDate()-i);const dk=d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());const dd=E[dk];if(!dd){if(i===0)continue;break}let f=0;if(dd.health)f++;if(dd.meals&&Object.keys(dd.meals).length)f++;if(dd.sleep)f++;if(dd.mental_ochtend||dd.mental_middag||dd.mental_avond)f++;if(f>=3)streak++;else if(i>0)break}el.innerHTML=streak>0?'<div class="streak"><div class="fire">🔥</div><div><div class="num">'+streak+'</div><div class="lbl">'+(streak===1?'dag':'dagen')+' op rij</div></div></div>':''}
+
+// Conclusion (moved to top)
+function rConclusion(){const el=document.getElementById('conclusionCard');if(!el)return;const dd=E[selD]||{};let filled=0;if(dd.health)filled++;if(dd.meals&&Object.keys(dd.meals).length)filled++;if(Object.keys(dd.drinks||{}).length)filled++;if(dd.sport||dd.dayPlan==='geen')filled++;if(dd.sleep)filled++;if(dd.mental_ochtend||dd.mental_middag||dd.mental_avond)filled++;if(filled<5){el.innerHTML='';return}const g=getGoals();const ft=foodTotals(selD);const pts=[];let score=0;if(ft.cal&&g.cal){const r=ft.cal/g.cal;if(r>=.9&&r<=1.05){pts.push('✅ Kcal op doel');score+=2}else if(r<.9){pts.push('⚠️ Te weinig gegeten');score+=0}else{pts.push('⚠️ Boven kcal doel')}}if(ft.prot&&g.prot){if(ft.prot>=g.prot*.9){pts.push('✅ Eiwit gehaald');score+=2}else pts.push('❌ Eiwit te laag')}if(dd.sleep?.hours){if(dd.sleep.hours>=7){pts.push('✅ Goed geslapen');score+=2}else pts.push('⚠️ Te weinig slaap')}if(dd.sport?.steps>=8000){pts.push('✅ Actieve dag');score+=1}if(dd.dayPlan&&dd.dayPlan!=='geen'){pts.push('✅ Getraind');score+=2}if(dd.drinks?.alcohol>0){pts.push('⚠️ Alcohol remt vetverbranding');score-=1}const pct=Math.max(0,Math.round(score/9*100));const grade=pct>=80?'💪':pct>=50?'👍':'📈';const verdict=pct>=80?'Sterke dag!':pct>=50?'Redelijke dag':'Ruimte voor verbetering';el.innerHTML='<div class="card concl"><div class="cgrade">'+grade+'</div><div style="font-size:14px;font-weight:600;margin-bottom:4px">'+verdict+'</div><div class="ctxt">'+pts.join('<br>')+'</div></div>'}
+
+// Weight
+function rWeightHero(){const el=document.getElementById('weightHero');if(!el||!S.profile)return void(el&&(el.innerHTML=''));const sw=S.profile.weight,gw=S.profile.goalWeight,cw=latestW()||sw;if(!sw||!gw){el.innerHTML='';return}const td=sw-gw,dd=sw-cw,p=td>0?Math.min(100,Math.max(0,Math.round(dd/td*100))):0;const change=Math.round((cw-sw)*10)/10;const col=change<=0?'var(--ac)':'var(--dn)';el.innerHTML='<div class="whero"><div class="wcur">'+cw+'</div><div class="wunit">kg</div><div class="wbar"><div class="gtr"><div class="gf" style="width:'+p+'%;background:var(--ac)"></div></div></div><div class="wlabels"><span>Start: '+sw+'</span><span>Doel: '+gw+'</span></div><div class="wchange" style="color:'+col+'">'+(change>0?'+':'')+change+' kg</div></div>'}
+function rQW(){const el=document.getElementById('quickWeight');if(!el)return;const hasW=E[selD]?.health?.weight;el.innerHTML=hasW?'':'<div class="qw"><input type="number" id="qwInput" placeholder="Gewicht (kg)" step="0.1" inputmode="decimal"><button onclick="saveQW()">⚖️ Log</button></div>'}
+
+// Drinks on home
+function rDrinkHome(){const el=document.getElementById('drinkHome');if(!el)return;const dd=E[selD]||{};const dr=dd.drinks||{};const g=getGoals();const totalL=DRINKS.reduce((a,d)=>{return a+(dr[d.k]||0)*d.ml/1000},0);const pct=g.water?Math.min(100,Math.round(totalL/g.water*100)):0;el.innerHTML='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:600">🥤 Drinken</span><span style="font-size:12px;color:var(--tm)">'+totalL.toFixed(1)+'L'+(g.water?' / '+g.water+'L ('+pct+'%)':'')+'</span></div>'+(g.water?'<div class="gtr" style="margin-bottom:6px"><div class="gf" style="width:'+pct+'%;background:var(--bl)"></div></div>':'')+'<div class="dbar">'+DRINKS.map(d=>'<div class="dbtn" onclick="addDrink(\''+d.k+'\')"><div class="di">'+d.i+'</div><div class="dv">'+(dr[d.k]||0)+'</div><div class="dl">'+d.l+' '+d.ml+'ml</div></div>').join('')+'</div></div>'}
+
+// Goal bars
+function rGoalBars(){const el=document.getElementById('goalBars');if(!el)return;const g=getGoals(),ft=foodTotals(selD);const bs=[];if(g.cal)bs.push(gBar('Kcal',ft.cal,g.cal,'',ft.cal<=g.cal*1.05?'var(--ac)':'var(--dn)'));if(g.prot)bs.push(gBar('Eiwit',ft.prot,g.prot,'g','var(--bl)'));el.innerHTML=bs.join('')}
+function gBar(l,c,t,u,col){const p=Math.min(100,Math.round(c/t*100));return'<div class="gb"><div class="gl">'+esc(l)+'</div><div class="gv"><span class="gc">'+c+esc(u)+'</span><span class="gt">/ '+t+esc(u)+'</span></div><div class="gtr"><div class="gf" style="width:'+p+'%;background:'+col+'"></div></div></div>'}
+
+// Herstel + sleep mini (compact row)
+function rHerstelMini(){const hel=document.getElementById('herstelMini');const sel=document.getElementById('sleepMini');if(!hel||!sel)return;const dd=E[selD]||{};// Sleep
+if(dd.sleep?.hours){sel.innerHTML='<div style="font-size:11px;color:var(--tm)">Slaap</div><div style="font-size:20px;font-weight:700">'+dd.sleep.hours+'u</div><div style="font-size:11px;color:var(--tm)">Kwaliteit: '+(dd.sleep.quality||'—')+'/5</div>'}else{sel.innerHTML='<div style="font-size:11px;color:var(--tm)">Slaap</div><div style="font-size:14px;color:var(--tm)">—</div>'}
+// Herstel
+const yd=new Date(selD+'T12:00:00');yd.setDate(yd.getDate()-1);const ydk=yd.getFullYear()+'-'+P(yd.getMonth()+1)+'-'+P(yd.getDate());const ydd=E[ydk];const sleepQ=dd.sleep?.quality||3;const sleepH=dd.sleep?.hours||7;const stress=ydd?.mental_avond?.stress||ydd?.mental_middag?.stress||3;const trained=ydd?.dayPlan&&ydd.dayPlan!=='geen'?1:0;let sc=50;sc+=(sleepQ-3)*10;sc+=(sleepH-7)*5;sc-=(stress-3)*8;if(trained)sc-=10;sc=Math.max(0,Math.min(100,sc));const emoji=sc>=65?'🟢':sc>=40?'🟠':'🔴';const lbl=sc>=65?'Klaar':sc>=40?'Matig':'Rust';hel.innerHTML='<div style="font-size:11px;color:var(--tm)">Herstel</div><div style="font-size:24px">'+emoji+'</div><div style="font-size:11px;font-weight:600">'+lbl+'</div>'}
+
+// Recomp
+function rRecomp(){const el=document.getElementById('recompCard');if(!el)return;if(!S.profile||Object.keys(E).length<7){el.innerHTML='';return}const dates=Object.keys(E).sort().reverse();const weights=[];dates.forEach(d=>{if(E[d]?.health?.weight)weights.push({d,w:E[d].health.weight})});if(weights.length<3){el.innerHTML='';return}const recent=weights.slice(0,7).map(x=>x.w);const older=weights.slice(7,14).map(x=>x.w);const avgR=recent.reduce((a,b)=>a+b,0)/recent.length;const avgO=older.length?older.reduce((a,b)=>a+b,0)/older.length:avgR;const wkC=Math.round((avgR-avgO)*10)/10;const cw=latestW()||S.profile.weight;const sigs=[];if(wkC<0&&Math.abs(wkC)<=cw*.01)sigs.push({ok:1,t:'Gewicht: '+wkC+'kg/wk — goed'});else if(wkC<-cw*.01)sigs.push({ok:0,t:'Gewicht: '+wkC+'kg/wk — te snel!'});else if(wkC>=0&&older.length)sigs.push({ok:0,t:'Gewicht stabiel — plateau'});if(weights.length>=21&&Math.max(...weights.slice(0,21).map(x=>x.w))-Math.min(...weights.slice(0,21).map(x=>x.w))<.5)sigs.push({ok:0,t:'⚠️ 3+ weken stabiel'});if(wkC>=0&&older.length&&S.profile.goalWeight<cw)sigs.push({ok:0,t:'💡 Verlaag kcal of meer stappen'});if(!sigs.length){el.innerHTML='';return}el.innerHTML='<div class="card" style="padding:10px 14px"><div style="font-size:11px;font-weight:600;margin-bottom:4px">📐 Recomp</div>'+sigs.map(s=>'<div class="rsig"><div class="dot" style="background:'+(s.ok?'var(--ac)':'var(--dn)')+'"></div><span style="font-size:11px">'+esc(s.t)+'</span></div>').join('')+'</div>'}
+
+// Category cards on home
+function rCats(){const el=document.getElementById('catCards');if(!el)return;const dd=E[selD]||{};const plan=dd.dayPlan;const spType=SP.find(s=>s.v===plan);const ft=foodTotals(selD);const cards=[];
+  // Sport
+  const spDone=plan&&plan!=='geen';
+  cards.push('<div class="card '+(spDone?'':'tap')+' cc" '+(spDone?'':'onclick="goTab(\'Health\')"')+'><div class="ci" style="background:var(--bll)">🏋️</div><div class="cinfo"><div class="cn">Sport</div><div class="cs">'+(spDone?esc(spType.l)+(dd.sport?.steps?' · '+dd.sport.steps+' stappen':''):'Kies sportplan')+'</div>'+(dd.sport?._ts?'<div class="cts">'+new Date(dd.sport._ts).toLocaleTimeString('nl',{hour:'2-digit',minute:'2-digit'})+'</div>':'')+'</div><div class="cst '+(spDone?'d':'e')+'">'+(spDone?'✓':'→')+'</div></div>');
+  // Food
+  const hasMeals=dd.meals&&Object.keys(dd.meals).length;
+  cards.push('<div class="card tap cc" onclick="tab(\'Food\',document.querySelectorAll(\'.ni\')[1])"><div class="ci" style="background:var(--ol)">🍽️</div><div class="cinfo"><div class="cn">Eten</div><div class="cs">'+(hasMeals?ft.cal+'kcal · '+ft.prot+'g eiwit':'Nog niet ingevuld')+'</div></div><div class="cst '+(hasMeals?'d':'e')+'">'+(hasMeals?'✓':'→')+'</div></div>');
+  // Health
+  const hDone=!!dd.health;
+  cards.push('<div class="card tap cc" onclick="tab(\'Health\',document.querySelectorAll(\'.ni\')[2])"><div class="ci" style="background:var(--al)">💚</div><div class="cinfo"><div class="cn">Gezondheid</div><div class="cs">'+(hDone?[dd.health.weight&&dd.health.weight+'kg',dd.health.mBuik&&'buik:'+dd.health.mBuik+'cm',dd.health.supplements?.length&&dd.health.supplements.length+' suppl.'].filter(Boolean).join(' · ')||'Ingevuld':'Nog niet ingevuld')+'</div>'+(dd.health?._ts?'<div class="cts">'+new Date(dd.health._ts).toLocaleTimeString('nl',{hour:'2-digit',minute:'2-digit'})+'</div>':'')+'</div><div class="cst '+(hDone?'d':'e')+'">'+(hDone?'✓':'→')+'</div></div>');
+  // Sleep
+  const slDone=!!dd.sleep;
+  cards.push('<div class="card tap cc" onclick="tab(\'Mental\',document.querySelectorAll(\'.ni\')[3])"><div class="ci" style="background:var(--pl)">😴</div><div class="cinfo"><div class="cn">Slaap</div><div class="cs">'+(slDone?(dd.sleep.hours||'?')+'u · kwaliteit '+(dd.sleep.quality||'?')+'/5':'Nog niet ingevuld')+'</div></div><div class="cst '+(slDone?'d':'e')+'">'+(slDone?'✓':'→')+'</div></div>');
+  // Mental
+  const slots=['ochtend','middag','avond'];const mFilled=slots.filter(s=>dd['mental_'+s]).length;
+  cards.push('<div class="card tap cc" onclick="tab(\'Mental\',document.querySelectorAll(\'.ni\')[3])"><div class="ci" style="background:var(--dl)">🧠</div><div class="cinfo"><div class="cn">Mentaal</div><div class="cs">'+mFilled+'/3 ingevuld</div></div><div class="cst '+(mFilled>0?'d':'e')+'">'+(mFilled>0?mFilled+'/3':'→')+'</div></div>');
+  el.innerHTML=cards.join('')}
+
+// === FOOD TAB ===
+function rFood(){rFoodDrinks();rFavBar();rMealGroups();rFoodTotal()}
+function rFoodDrinks(){const el=document.getElementById('foodDrinks');if(!el)return;const dd=E[selD]||{};const dr=dd.drinks||{};const g=getGoals();const totalL=DRINKS.reduce((a,d)=>a+(dr[d.k]||0)*d.ml/1000,0);el.innerHTML='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:600">🥤 Drinken</span><span style="font-size:11px;color:var(--tm)">'+totalL.toFixed(1)+'L'+(g.water?' / '+g.water+'L':'')+'</span></div><div class="dbar">'+DRINKS.map(d=>'<div class="dbtn" onclick="addDrink(\''+d.k+'\')"><div class="di">'+d.i+'</div><div class="dv">'+(dr[d.k]||0)+'</div><div class="dl">'+d.l+' '+d.ml+'ml</div></div>').join('')+'</div></div>'}
+function rFavBar(){const el=document.getElementById('favBar');if(!el||!S.foodFavs?.length)return void(el&&(el.innerHTML=''));el.innerHTML='<div style="font-size:11px;font-weight:600;color:var(--tm);margin-bottom:4px">⭐ Favorieten</div><div class="favs">'+S.foodFavs.slice(0,15).map(f=>'<button class="fav" onclick=\'pickFood('+JSON.stringify(f).replace(/'/g,"\\'")+')\'">'+esc(f.name.substring(0,25))+'</button>').join('')+'</div>'}
+function rMealGroups(){const el=document.getElementById('mealGroups');if(!el)return;const dd=E[selD]||{};const meals=dd.meals||{};el.innerHTML=MEALS.map(m=>{const items=meals[m]||[];return'<div class="mgroup"><div class="mg-hdr"><span>'+m.charAt(0).toUpperCase()+m.slice(1)+'</span><span style="font-size:11px;color:var(--tm)">'+(items.length?items.reduce((a,i)=>a+(i.cal||0),0)+' kcal':'')+'</span></div>'+(items.length?'<div class="mg-items">'+items.map((it,idx)=>'<div class="mg-item"><span>'+esc(it.name?.substring(0,30))+' ('+it.grams+'g)</span><span>'+it.cal+'kcal <button style="color:var(--dn);background:none;border:none;cursor:pointer;font-size:14px;padding:0 4px" onclick="removeFood(\''+m+'\','+idx+')">×</button></span></div>').join('')+'</div>':'<div style="font-size:11px;color:var(--tm);padding:4px 0">Nog niets</div>')+'</div>'}).join('')}
+function rFoodTotal(){const el=document.getElementById('foodTotal');if(!el)return;const ft=foodTotals(selD);const g=getGoals();if(!ft.cal){el.innerHTML='';return}el.innerHTML='<div class="mg-total"><span>Totaal</span><span>'+ft.cal+' kcal · '+ft.prot+'g E · '+ft.carbs+'g K · '+ft.fat+'g V</span></div>'+(g.cal?'<div class="gtr" style="margin-top:6px"><div class="gf" style="width:'+Math.min(100,Math.round(ft.cal/g.cal*100))+'%;background:'+(ft.cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'"></div></div><div style="font-size:10px;color:var(--tm);text-align:center;margin-top:2px">'+ft.cal+' / '+g.cal+' kcal</div>':'')}
+
+// === HEALTH TAB ===
+function rHealthForm(){const el=document.getElementById('healthForm');if(!el)return;const dd=E[selD]||{};const h=dd.health||{};const plan=dd.dayPlan;const supps=S.supplements||['Creatine','Vitamine D','Omega-3','Multivitamine'];const chk=h.supplements||[];
+  el.innerHTML='<div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:8px">⚖️ Gewicht & Hartslag</div><div class="fr"><div class="fld"><label>Gewicht (kg)</label><input type="number" id="hw" step="0.1" value="'+(h.weight||'')+'" inputmode="decimal"></div><div class="fld"><label>Hartslag (bpm)</label><input type="number" id="hhr" value="'+(h.heartrate||'')+'" inputmode="numeric"></div></div></div>'+
+  '<div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:8px">📐 Lichaamsmaten (cm)</div><div class="fr"><div class="fld"><label>Buik</label><input type="number" id="hmb" step="0.5" value="'+(h.mBuik||'')+'" inputmode="decimal"></div><div class="fld"><label>Borst</label><input type="number" id="hmc" step="0.5" value="'+(h.mBorst||'')+'" inputmode="decimal"></div></div><div class="fr"><div class="fld"><label>Arm L</label><input type="number" id="hmal" step="0.5" value="'+(h.mArmL||'')+'" inputmode="decimal"></div><div class="fld"><label>Arm R</label><input type="number" id="hmar" step="0.5" value="'+(h.mArmR||'')+'" inputmode="decimal"></div></div><div class="fr"><div class="fld"><label>Been L</label><input type="number" id="hmbl" step="0.5" value="'+(h.mBeenL||'')+'" inputmode="decimal"></div><div class="fld"><label>Been R</label><input type="number" id="hmbr" step="0.5" value="'+(h.mBeenR||'')+'" inputmode="decimal"></div></div></div>'+
+  '<div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:8px">💊 Supplementen</div><div id="hsup" style="display:flex;flex-wrap:wrap;gap:4px">'+supps.map(s=>'<button type="button" class="po '+(chk.includes(s)?'on':'')+'" style="min-width:auto;flex:0;padding:5px 10px;font-size:11px" onclick="this.classList.toggle(\'on\')">'+esc(s)+'</button>').join('')+'</div></div>'+
+  '<div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:8px">🏋️ Sport</div>'+(plan?'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span>'+esc(SP.find(s=>s.v===plan)?.l||plan)+'</span><button style="font-size:11px;color:var(--ac);background:none;border:none;cursor:pointer" onclick="document.getElementById(\'sportPicker\').style.display=\'block\'">Wijzig</button></div>':'')+'<div id="sportPicker" style="'+(plan?'display:none':'')+'"><div class="popt" style="margin-bottom:8px">'+SP.map(s=>'<button class="po '+(plan===s.v?'on':'')+'" onclick="setDP(\''+s.v+'\')"><div class="pi">'+s.i+'</div><div class="pl">'+esc(s.l)+'</div></button>').join('')+'</div></div><div class="fld"><label>Stappen</label><input type="number" id="hsteps" value="'+(dd.sport?.steps||'')+'" inputmode="numeric" placeholder="bv. 8000"></div></div>'+
+  '<button class="btn" onclick="saveHealth()">Opslaan 💚</button>';
+}
+
+async function saveHealth(){const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].health)E[dk].health={};const h=E[dk].health;const nv=id=>{const x=document.getElementById(id)?.value?.trim();return x?parseFloat(x):null};
+  const fields={weight:nv('hw'),heartrate:nv('hhr'),mBuik:nv('hmb'),mBorst:nv('hmc'),mArmL:nv('hmal'),mArmR:nv('hmar'),mBeenL:nv('hmbl'),mBeenR:nv('hmbr')};
+  Object.keys(fields).forEach(k=>{if(fields[k]!==null)h[k]=fields[k]});
+  const su=[];document.querySelectorAll('#hsup .po.on').forEach(b=>su.push(b.textContent.trim()));if(su.length)h.supplements=su;
+  h._ts=Date.now();
+  // Steps
+  if(!E[dk].sport)E[dk].sport={};const steps=nv('hsteps');if(steps)E[dk].sport.steps=steps;
+  await saveRaw(dk);render();toast('Gezondheid opgeslagen ✓')}
+
+// === MENTAL TAB ===
+function rMentalTab(){rSleepForm();rMentalForm()}
+function rSleepForm(){const el=document.getElementById('sleepForm');if(!el)return;const dd=E[selD]||{};const s=dd.sleep||{};
+  el.innerHTML='<div class="card"><div class="fr"><div class="fld"><label>Bedtijd</label><input type="time" id="sbed" value="'+(s.bedtime||'')+'" onchange="calcSH2()"></div><div class="fld"><label>Wakker</label><input type="time" id="swk" value="'+(s.waketime||'')+'" onchange="calcSH2()"></div></div><div id="shCalc2" style="font-size:14px;font-weight:600;text-align:center;padding:6px;margin-bottom:8px;background:var(--pl);border-radius:8px;color:var(--pr);'+(s.hours?'':'display:none')+'">'+(s.hours?s.hours+' uur slaap':'')+'</div><div class="fld"><label>Kwaliteit</label><div class="rat" id="sq">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(s.quality==n?'on':'')+'" onclick="sRat(\'sq\','+n+')">'+n+'</button>').join('')+'</div></div><div class="fld"><label>Vermoeidheid bij opstaan</label><div class="rat" id="sf">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(s.fatigue==n?'on':'')+'" onclick="sRat(\'sf\','+n+')">'+['😴','🥱','😐','😊','⚡'][n-1]+'</button>').join('')+'</div></div><button class="btn" onclick="saveSleep()">Slaap opslaan 😴</button></div>'}
+
+function calcSH2(){const b=document.getElementById('sbed')?.value,w=document.getElementById('swk')?.value;if(!b||!w)return;const[bh,bm]=b.split(':').map(Number),[wh,wm]=w.split(':').map(Number);let m=(wh*60+wm)-(bh*60+bm);if(m<=0)m+=1440;const h=Math.round(m/30)*.5;const el=document.getElementById('shCalc2');el.textContent=h+' uur slaap';el.style.display='block'}
+async function saveSleep(){const dk=selD;if(!E[dk])E[dk]={};const b=document.getElementById('sbed')?.value?.trim(),w=document.getElementById('swk')?.value?.trim();let hours=null;if(b&&w){const[bh,bm]=b.split(':').map(Number),[wh,wm]=w.split(':').map(Number);let m=(wh*60+wm)-(bh*60+bm);if(m<=0)m+=1440;hours=Math.round(m/30)*.5}E[dk].sleep={bedtime:b||null,waketime:w||null,hours,quality:gRat('sq'),fatigue:gRat('sf'),_ts:Date.now()};await saveRaw(dk);render();toast('Slaap opgeslagen ✓')}
+
+function rMentalForm(){const el=document.getElementById('mentalForm');if(!el)return;const dd=E[selD]||{};const slots=[{k:'ochtend',i:'🌅',l:'Ochtend'},{k:'middag',i:'☀️',l:'Middag'},{k:'avond',i:'🌙',l:'Avond'}];
+  el.innerHTML=slots.map(s=>{const m=dd['mental_'+s.k]||{};return'<div class="card"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span style="font-size:16px">'+s.i+'</span><span style="font-size:13px;font-weight:600">'+s.l+'</span>'+(m._ts?' <span style="font-size:10px;color:var(--tm)">✓</span>':'')+'</div><div class="fld"><label>Stemming</label><div class="rat" id="mm_'+s.k+'">'+['😞','😕','😐','🙂','😄'].map((e,i)=>'<button type="button" class="'+(m.mood==(i+1)?'on':'')+'" onclick="sRat(\'mm_'+s.k+'\','+(i+1)+')">'+e+'</button>').join('')+'</div></div><div class="fr"><div class="fld"><label>Energie</label><div class="rat" id="me_'+s.k+'">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(m.energy==n?'on':'')+'" onclick="sRat(\'me_'+s.k+'\','+n+')">'+n+'</button>').join('')+'</div></div><div class="fld"><label>Stress</label><div class="rat" id="ms_'+s.k+'">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(m.stress==n?'on':'')+'" onclick="sRat(\'ms_'+s.k+'\','+n+')">'+n+'</button>').join('')+'</div></div></div><div class="fld"><label>Notitie</label><textarea id="mn_'+s.k+'" style="min-height:36px">'+(m.note||'')+'</textarea></div><button class="btn" onclick="saveMental(\''+s.k+'\')" style="font-size:13px;padding:8px">Opslaan '+s.i+'</button></div>'}).join('')}
+
+async function saveMental(slot){const dk=selD;if(!E[dk])E[dk]={};E[dk]['mental_'+slot]={mood:gRat('mm_'+slot),energy:gRat('me_'+slot),stress:gRat('ms_'+slot),note:document.getElementById('mn_'+slot)?.value?.trim()||null,_ts:Date.now()};await saveRaw(dk);render();toast(slot+' opgeslagen ✓')}
+
+function sRat(c,val){document.querySelectorAll('#'+c+' button').forEach((b,i)=>b.classList.toggle('on',(i+1)===val))}
+function gRat(c){const bs=document.querySelectorAll('#'+c+' button');for(let i=0;i<bs.length;i++)if(bs[i].classList.contains('on'))return i+1;return null}
+
+// === SETTINGS ===
+function rSetForm(){const el=document.getElementById('settingsForm');if(!el)return;const p=S.profile||{};
+  el.innerHTML='<div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:8px">Profiel</div><div class="fr"><div class="fld"><label>Leeftijd</label><input type="number" id="sAge" value="'+(p.age||'')+'"></div><div class="fld"><label>Geslacht</label><select id="sGen"><option value="">Kies</option><option value="m" '+(p.gender==='m'?'selected':'')+'>Man</option><option value="v" '+(p.gender==='v'?'selected':'')+'>Vrouw</option></select></div></div><div class="fr"><div class="fld"><label>Lengte (cm)</label><input type="number" id="sHgt" value="'+(p.height||'')+'"></div><div class="fld"><label>Startgewicht</label><input type="number" id="sWgt" step="0.1" value="'+(p.weight||'')+'"></div></div><div class="fr"><div class="fld"><label>Streefgewicht</label><input type="number" id="sGW" step="0.1" value="'+(p.goalWeight||'')+'"></div><div class="fld"><label>Werk</label><select id="sAct"><option value="1.2" '+(p.activity==1.2?'selected':'')+'>Zittend</option><option value="1.3" '+(p.activity==1.3?'selected':'')+'>Licht fysiek</option><option value="1.5" '+(p.activity==1.5?'selected':'')+'>Fysiek</option></select></div></div><div class="fld"><label>Tempo</label><select id="sTempo"><option value="rustig" '+(p.tempo==='rustig'?'selected':'')+'>Rustig (-15%)</option><option value="normaal" '+(p.tempo==='normaal'||!p.tempo?'selected':'')+'>Normaal (-20%)</option><option value="snel" '+(p.tempo==='snel'?'selected':'')+'>Snel (-25%)</option></select></div><div id="calcRes"></div><button class="btn" onclick="savePro()">Profiel opslaan</button></div>'+
+  '<div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:8px">BioAge</div><div class="fr"><div class="fld"><label>BioAge</label><input type="number" id="sBA" step="0.1" value="'+(S.bioAge||'')+'"></div><div class="fld"><label>Echte leeftijd</label><input type="number" id="sRA" value="'+(S.realAge||'')+'"></div></div><div class="fr"><div class="fld"><label>Kracht</label><input type="number" id="sBK" step="0.1" value="'+(S.bioKracht||'')+'"></div><div class="fld"><label>Flex</label><input type="number" id="sBF" step="0.1" value="'+(S.bioFlex||'')+'"></div></div><div class="fr"><div class="fld"><label>Metabolisme</label><input type="number" id="sBM" step="0.1" value="'+(S.bioMeta||'')+'"></div><div class="fld"><label>Cardio</label><input type="number" id="sBC" step="0.1" value="'+(S.bioCardio||'')+'"></div></div><button class="btn" onclick="saveBA()">BioAge opslaan</button></div>'+
+  '<div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:8px">Supplementen</div><div class="fld"><textarea id="sSup" style="min-height:70px">'+(S.supplements||['Creatine','Vitamine D','Omega-3','Multivitamine']).join('\n')+'</textarea></div><button class="btn" onclick="saveSup()">Opslaan</button></div>'+
+  '<div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:8px">Progressiefoto\'s</div><div class="fld"><input type="file" accept="image/*" multiple onchange="upPhotos(this)" style="font-size:12px"></div><div id="photoGal"></div></div>'+
+  '<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:20px">Locked In v5.0</div>';
+  loadPhotos()}
+
+function nv(id){const x=document.getElementById(id)?.value?.trim();return x?parseFloat(x):null}
+function v(id){return document.getElementById(id)?.value?.trim()||''}
+
+function savePro(){const p={age:nv('sAge'),gender:v('sGen'),height:nv('sHgt'),weight:nv('sWgt'),goalWeight:nv('sGW'),activity:v('sAct')?parseFloat(v('sAct')):1.2,tempo:v('sTempo')||'normaal'};if(!p.age||!p.gender||!p.height||!p.weight){toast('Vul alle velden in','⚠️');return}S.profile=p;const gR=calcG(p,'geen'),gK=calcG(p,'kracht'),gB=calcG(p,'kracht_cardio');document.getElementById('calcRes').innerHTML='<div class="info"><strong>BMR:</strong> '+gR.bmr+' kcal<br>🛋️ <strong>'+gR.cal+'</strong> · 🏋️ <strong>'+gK.cal+'</strong> · 💪 <strong>'+gB.cal+'</strong><br>Eiwit: <strong>'+gR.prot+'g</strong> · Water: <strong>'+gR.water+'L</strong></div>';saveS();render();toast('Profiel opgeslagen ✓')}
+function saveBA(){S.bioAge=nv('sBA');S.realAge=nv('sRA');S.bioKracht=nv('sBK');S.bioFlex=nv('sBF');S.bioMeta=nv('sBM');S.bioCardio=nv('sBC');saveS();render();toast('BioAge opgeslagen ✓')}
+function saveSup(){const t=document.getElementById('sSup')?.value?.trim();S.supplements=t?t.split('\n').map(s=>s.trim()).filter(Boolean):null;saveS();toast('Supplementen opgeslagen ✓')}
+function upPhotos(inp){if(!inp.files.length)return;if(!S.photos)S.photos=[];Array.from(inp.files).slice(0,5).forEach(f=>{const r=new FileReader();r.onload=function(e){S.photos.push({data:e.target.result,date:tdy(),ts:Date.now()});if(S.photos.length>50)S.photos=S.photos.slice(-50);saveS();loadPhotos()};r.readAsDataURL(f)})}
+function loadPhotos(){const el=document.getElementById('photoGal');if(!el)return;el.innerHTML=S.photos?.length?'<div class="photos">'+S.photos.slice().reverse().slice(0,20).map(p=>'<img src="'+p.data+'" title="'+p.date+'">').join('')+'</div>':'<div style="font-size:12px;color:var(--tm)">Nog geen foto\'s</div>'}
+
+// === TRENDS ===
+function rWeek(){const dates=wkDates(),t=tdy();const el=document.getElementById('weekGrid');if(!el)return;el.innerHTML=dates.map(ds=>{const d=new Date(ds+'T12:00:00'),isT=ds===t,isS=ds===selD,dd=E[ds]||{};const dots=[dd.health&&'#2d7a4f',dd.meals&&Object.keys(dd.meals).length&&'#e67e22',dd.sport&&'#2980b9',dd.sleep&&'#7c3aed',(dd.mental_ochtend||dd.mental_middag||dd.mental_avond)&&'#c0392b'].filter(Boolean);return'<div class="wd '+(isT?'today':'')+' '+(isS?'sel':'')+'" onclick="selD=\''+ds+'\';render()"><div class="dn">'+DN[d.getDay()]+'</div><div class="dnum">'+d.getDate()+'</div><div class="dd">'+dots.map(c=>'<div class="dot" style="background:'+c+'"></div>').join('')+'</div></div>'}).join('')}
+function rCharts(){const dates=trM==='week'?wkDates():moDates();const labels=dates.map(d=>{const x=new Date(d+'T12:00:00');return trM==='week'?DN[x.getDay()]:x.getDate()+'/'+(x.getMonth()+1)});let h='';h+=bChart('Gewicht',dates.map(d=>E[d]?.health?.weight||null),labels,'var(--ac)');h+=bChart('Stappen',dates.map(d=>E[d]?.sport?.steps||null),labels,'var(--bl)');h+=bChart('Kcal',dates.map(d=>{const ft=foodTotals(d);return ft.cal||null}),labels,'var(--or)');h+=bChart('Slaap',dates.map(d=>E[d]?.sleep?.hours||null),labels,'var(--pr)');h+=bChart('Stemming',dates.map(d=>{const dd=E[d];const mo=[dd?.mental_ochtend?.mood,dd?.mental_middag?.mood,dd?.mental_avond?.mood].filter(Boolean);return mo.length?Math.round(mo.reduce((a,b)=>a+b,0)/mo.length*10)/10:null}),labels,'#c0392b',5);document.getElementById('charts').innerHTML=h}
+function bChart(ti,vals,labels,col,maxV){const nums=vals.filter(v=>v!==null);if(!nums.length)return '';const mx=maxV||Math.max(...nums)*1.15;const se=vals.length>10?Math.ceil(vals.length/10):1;return'<div class="chrt"><div class="ct">'+esc(ti)+'</div><div class="bars">'+vals.map((v,i)=>{const h=v?Math.max(2,(v/mx)*60):0;const sl=i%se===0||i===vals.length-1;return'<div class="bw">'+(v?'<div class="bval">'+v+'</div>':'')+'<div class="bar" style="height:'+h+'px;background:'+(v?col:'var(--sf2)')+'"></div>'+(sl?'<div class="blbl">'+esc(labels[i])+'</div>':'')+'</div>'}).join('')+'</div></div>'}
+function rBio(){const el=document.getElementById('bioRadar');if(!el||!S.bioAge){el&&(el.innerHTML='');return}const real=S.realAge||S.profile?.age||30;const cats=[{n:'Kracht',v:S.bioKracht||S.bioAge},{n:'Flex',v:S.bioFlex||S.bioAge},{n:'Meta',v:S.bioMeta||S.bioAge},{n:'Cardio',v:S.bioCardio||S.bioAge}];const cx=120,cy=110,r=80;const angles=cats.map((_,i)=>-Math.PI/2+(2*Math.PI*i/cats.length));const maxA=real*1.3;const pts=cats.map((c,i)=>{const ratio=Math.min(1,c.v/maxA);return{x:cx+r*ratio*Math.cos(angles[i]),y:cy+r*ratio*Math.sin(angles[i])}});let grid='';[.33,.66,1].forEach(s=>{grid+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*s)+'" fill="none" stroke="var(--bd)" stroke-width=".5"/>'});let ax='';cats.forEach((c,i)=>{const ex=cx+r*Math.cos(angles[i]),ey=cy+r*Math.sin(angles[i]);const lx=cx+(r+18)*Math.cos(angles[i]),ly=cy+(r+18)*Math.sin(angles[i]);ax+='<line x1="'+cx+'" y1="'+cy+'" x2="'+ex+'" y2="'+ey+'" stroke="var(--bd)" stroke-width=".5"/>';ax+='<text x="'+lx+'" y="'+ly+'" text-anchor="middle" dominant-baseline="middle" fill="var(--tm)" font-size="9">'+c.n+'</text>';ax+='<text x="'+lx+'" y="'+(ly+11)+'" text-anchor="middle" fill="var(--tx)" font-size="10" font-weight="600">'+c.v+'</text>'});const diff=real-S.bioAge;const dc=diff>0?'var(--ac)':'var(--dn)';const dt=diff>0?diff.toFixed(1)+' jonger':diff<0?Math.abs(diff).toFixed(1)+' ouder':'Gelijk';el.innerHTML='<div class="card radar"><div style="font-size:12px;font-weight:600;text-align:left;margin-bottom:4px">BioAge</div><div class="rbig">'+S.bioAge+'</div><div class="rlbl" style="color:'+dc+'">'+esc(dt)+' dan '+real+'</div><svg viewBox="0 0 240 220" style="max-width:240px;margin:8px auto 0;display:block">'+grid+ax+'<polygon points="'+pts.map(p=>p.x+','+p.y).join(' ')+'" fill="var(--ac)" fill-opacity=".15" stroke="var(--ac)" stroke-width="2"/>'+pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3" fill="var(--ac)"/>').join('')+'</svg></div>'}
+
+// === RAPPORT ===
+function rWeekReport(){const el=document.getElementById('weekReport');if(!el)return;const dates=wkDates();const g=getGoals();let cals=[],prots=[],sleeps=[],steps=[],sportDays=0,filled=0;dates.forEach(d=>{const dd=E[d];if(!dd)return;let f=0;if(dd.health)f++;if(dd.meals&&Object.keys(dd.meals).length)f++;if(dd.sleep)f++;if(dd.mental_ochtend||dd.mental_middag||dd.mental_avond)f++;if(f>=3)filled++;const ft=foodTotals(d);if(ft.cal)cals.push(ft.cal);if(ft.prot)prots.push(ft.prot);if(dd.sleep?.hours)sleeps.push(dd.sleep.hours);if(dd.sport?.steps)steps.push(dd.sport.steps);if(dd.dayPlan&&dd.dayPlan!=='geen')sportDays++});const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;const avgCal=avg(cals),avgProt=avg(prots),avgSleep=sleeps.length?(sleeps.reduce((a,b)=>a+b,0)/sleeps.length).toFixed(1):null,avgSteps=avg(steps);const calHit=g.cal?cals.filter(c=>c<=g.cal*1.05).length:0,protHit=g.prot?prots.filter(p=>p>=g.prot*.9).length:0;if(!cals.length&&!sleeps.length){el.innerHTML='<div class="empty"><div class="ej">📊</div><p>Vul een paar dagen in.</p></div>';return}el.innerHTML='<div class="card" style="line-height:1.6;font-size:13px"><div style="font-weight:600;margin-bottom:6px">📊 Deze week</div>📅 '+filled+'/7 dagen ingevuld<br>'+(avgCal?'🔥 Gem. '+avgCal+' kcal'+(g.cal?' — '+calHit+'/'+cals.length+' op doel':'')+'<br>':'')+(avgProt?'🥩 Gem. '+avgProt+'g eiwit'+(g.prot?' — '+protHit+'/'+prots.length+' gehaald':'')+'<br>':'')+(avgSleep?'😴 Gem. '+avgSleep+'u slaap<br>':'')+(avgSteps?'👟 Gem. '+avgSteps+' stappen<br>':'')+'🏋️ '+sportDays+'x getraind</div>'}
+
+// Coach export
+function expCoach(){const days=parseInt(document.getElementById('expPer')?.value)||7;const q=document.getElementById('coachQ')?.value?.trim();const pro=S.profile||{};const g=getGoals();const dates=[];for(let i=days-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dates.push(d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate()))}let t='=== LOCKED IN EXPORT ===\n\nPROFIEL: ';if(pro.age)t+=pro.age+'j, '+(pro.gender==='m'?'Man':'Vrouw')+', '+pro.height+'cm, start:'+pro.weight+'kg';const cw=latestW();if(cw)t+=', huidig:'+cw+'kg';if(pro.goalWeight)t+=', doel:'+pro.goalWeight+'kg';t+='\nDOELEN: '+(g.cal||'?')+'kcal, '+(g.prot||'?')+'g eiwit\n\nDATA:\n';dates.forEach(ds=>{const dd=E[ds];if(!dd)return;t+='\n'+ds+(dd.dayPlan?' ['+dd.dayPlan+']':'')+':\n';if(dd.health){const h=dd.health;t+='  '+[h.weight&&h.weight+'kg',h.mBuik&&'buik:'+h.mBuik,h.supplements?.length&&'suppl:'+h.supplements.join('+')].filter(Boolean).join(', ')+'\n'}const ft=foodTotals(ds);if(ft.cal)t+='  Eten: '+ft.cal+'kcal, '+ft.prot+'g eiwit, '+ft.carbs+'g kh, '+ft.fat+'g vet\n';if(dd.drinks){t+='  Drinken: '+DRINKS.map(d=>dd.drinks[d.k]?dd.drinks[d.k]+'x'+d.l:'').filter(Boolean).join(', ')+'\n'}if(dd.sleep)t+='  Slaap: '+(dd.sleep.hours||'?')+'u kwaliteit:'+(dd.sleep.quality||'?')+'/5 vermoeidheid:'+(dd.sleep.fatigue||'?')+'/5\n';['ochtend','middag','avond'].forEach(sl=>{const m=dd['mental_'+sl];if(m)t+='  Mentaal('+sl+'): stemming:'+m.mood+'/5 energie:'+m.energy+'/5 stress:'+m.stress+'/5\n'})});if(q)t+='\nVRAAG: '+q+'\n';try{navigator.clipboard.writeText(t);toast('Gekopieerd! 📋');document.getElementById('expPrev').innerHTML='<div class="crsp" style="white-space:pre-wrap;font-size:10px;max-height:150px;overflow-y:auto">'+esc(t)+'</div>'}catch(e){document.getElementById('expPrev').innerHTML='<textarea style="width:100%;height:150px;font-size:10px">'+esc(t)+'</textarea>'}}
+function expJSON(){const d={entries:E,settings:S,exportDate:new Date().toISOString(),version:'5.0'};const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='locked-in-backup-'+tdy()+'.json';a.click();URL.revokeObjectURL(u);toast('Backup gedownload 💾')}
+function impJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=function(e){try{const d=JSON.parse(e.target.result);if(d.entries){Object.assign(E,d.entries);for(const dk of Object.keys(d.entries))saveRaw(dk)}if(d.settings){Object.assign(S,d.settings);saveS()}render();toast('Import succesvol! ✓')}catch(err){toast('Ongeldig bestand','⚠️')}};r.readAsText(f)}
+
+// === HISTORY ===
+let hFilt='all';
+function fHist(f,btn){hFilt=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');rHist()}
+function rHist(){const el=document.getElementById('histList');if(!el)return;const sorted=Object.keys(E).sort().reverse();if(!sorted.length){el.innerHTML='<div class="empty"><div class="ej">📊</div><p>Nog geen data.</p></div>';return}let h='';sorted.forEach(date=>{const dd=E[date];
+  if((hFilt==='all'||hFilt==='health')&&dd.health){const x=dd.health;h+='<div class="hi"><div><div style="font-weight:500;font-size:12px">💚 Gezondheid</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+[x.weight&&x.weight+'kg',x.mBuik&&'buik:'+x.mBuik,x.supplements?.length&&x.supplements.join(', ')].filter(Boolean).join(' · ')+'</div></div>'}
+  if((hFilt==='all'||hFilt==='food')&&dd.meals&&Object.keys(dd.meals).length){const ft=foodTotals(date);h+='<div class="hi"><div><div style="font-weight:500;font-size:12px">🍽️ Eten</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+ft.cal+'kcal · '+ft.prot+'g eiwit</div></div>'}
+  if((hFilt==='all'||hFilt==='drinks')&&dd.drinks&&Object.keys(dd.drinks).length){h+='<div class="hi"><div><div style="font-weight:500;font-size:12px">🥤 Drinken</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+DRINKS.map(d=>dd.drinks[d.k]?dd.drinks[d.k]+d.i:'').filter(Boolean).join(' ')+'</div></div>'}
+  if((hFilt==='all'||hFilt==='sleep')&&dd.sleep){h+='<div class="hi"><div><div style="font-weight:500;font-size:12px">😴 Slaap</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+(dd.sleep.hours||'?')+'u · kwaliteit:'+(dd.sleep.quality||'?')+'/5</div></div>'}
+  if(hFilt==='all'||hFilt==='mental'){['ochtend','middag','avond'].forEach(sl=>{const m=dd['mental_'+sl];if(!m)return;h+='<div class="hi"><div><div style="font-weight:500;font-size:12px">🧠 '+sl+'</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">stemming:'+m.mood+'/5 energie:'+m.energy+'/5</div></div>'})}
+});el.innerHTML=h||'<div class="empty"><div class="ej">🔍</div><p>Geen resultaten.</p></div>'}
+
+// Nav
+function tab(name,btn){document.querySelectorAll('.tv').forEach(t=>t.classList.remove('on'));document.getElementById('tab'+name).classList.add('on');document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));if(btn)btn.classList.add('on');document.getElementById('moreMenu').classList.remove('show');render()}
+function goTab(name){document.querySelectorAll('.tv').forEach(t=>t.classList.remove('on'));document.getElementById('tab'+name).classList.add('on');document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));document.getElementById('moreMenu').classList.remove('show');render()}
+function toggleMore(){document.getElementById('moreMenu').classList.toggle('show')}
+function setTr(m,btn){trM=m;document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');rCharts()}
+document.addEventListener('click',function(e){if(!e.target.closest('.ni')&&!e.target.closest('.more-menu'))document.getElementById('moreMenu')?.classList.remove('show')})
+
+function toast(msg,ico){let el=document.getElementById('toastEl');if(!el){el=document.createElement('div');el.id='toastEl';Object.assign(el.style,{position:'fixed',top:'calc(16px + env(safe-area-inset-top, 0px))',left:'50%',transform:'translateX(-50%) translateY(-80px)',background:'var(--sf)',color:'var(--tx)',padding:'8px 18px',borderRadius:'12px',fontSize:'13px',fontWeight:'600',boxShadow:'0 4px 20px rgba(0,0,0,.15)',zIndex:'200',transition:'transform .3s cubic-bezier(.32,.72,0,1)',border:'1px solid var(--bd)',fontFamily:'Inter,sans-serif',whiteSpace:'nowrap',maxWidth:'90vw',overflow:'hidden',textOverflow:'ellipsis'});document.body.appendChild(el)}el.textContent=(ico?ico+' ':'')+msg;el.style.transform='translateX(-50%) translateY(0)';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.transform='translateX(-50%) translateY(-80px)'},2500)}
+checkSess()
+</script></body></html>
