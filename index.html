@@ -58,8 +58,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
 .ring-label{position:absolute;text-align:center;line-height:1.1}
 /* Streak */
-.streak{display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(135deg,#ff9500,#ff5e3a);border-radius:var(--r);margin-bottom:10px;color:#fff;box-shadow:0 2px 12px rgba(255,94,58,.3)}
-.streak .fire{font-size:28px;line-height:1}.streak .num{font-size:24px;font-weight:800}.streak .lbl{font-size:11px;opacity:.85}
+.streak{display:flex;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(135deg,var(--ol),var(--al));border-radius:var(--r);margin-bottom:10px;border:1px solid var(--bd)}
+.streak .fire{font-size:22px;line-height:1}.streak .num{font-size:18px;font-weight:700}.streak .lbl{font-size:11px;color:var(--tm)}
 /* Weight hero */
 .whero{text-align:center;padding:16px;margin-bottom:10px;background:linear-gradient(135deg,var(--al),var(--bll));border:1px solid var(--bd);border-radius:var(--r);position:relative;overflow:hidden}
 .whero::after{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(34,197,94,.08) 0%,transparent 70%);pointer-events:none}
@@ -85,15 +85,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dbtn{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:none;background:none;font-family:inherit;color:var(--tx);transition:transform .15s;min-width:58px;padding:6px 4px;border-radius:12px}
 .dbtn:active{transform:scale(.85)}
 .dbtn .di{font-size:24px}.dbtn .dl{font-size:8px;color:var(--tm);font-weight:500}.dbtn .dv{font-size:16px;font-weight:800}
-/* Goal rings row */
-.grings{display:flex;gap:8px;margin-bottom:10px;justify-content:center;flex-wrap:wrap}
-.grings .gring{flex:1;min-width:calc(50% - 4px);background:var(--sf);border-radius:var(--r);padding:12px 10px;border:1px solid var(--bd);box-shadow:var(--sh);display:flex;align-items:center;gap:10px}
-.grings .gring .glbl{font-size:10px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
-.grings .gring .gval{font-size:16px;font-weight:800}
-.grings .gring .gsub{font-size:9px;color:var(--tm)}
+/* Goal bars */
+.gbars{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.gb{flex:1;min-width:calc(50% - 3px);background:var(--sf);border-radius:12px;padding:8px 10px;border:1px solid var(--bd)}
+.gb .gl{font-size:9px;color:var(--tm);margin-bottom:2px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.gb .gv{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.gb .gc{font-size:15px;font-weight:700}.gb .gt{font-size:9px;color:var(--tm)}
 /* Compact cards row */
 .crow{display:flex;gap:8px;margin-bottom:10px}
-.crow .card{flex:1;margin-bottom:0;text-align:center;padding:12px 10px}
+.crow .card{flex:1;margin-bottom:0;text-align:center;padding:10px 6px}
+.crow3 .card{min-width:0}
 /* Category cards */
 .cc{display:flex;align-items:center;gap:12px}
 .ci{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
@@ -167,8 +168,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .habit-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}
 .habit-bar{height:4px;background:var(--sf2);border-radius:2px;margin-top:6px;overflow:hidden}
 .habit-fill{height:100%;border-radius:2px;transition:width .4s}
-/* Intention */
-.intention{background:linear-gradient(135deg,var(--al),var(--ol));border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+/* (intention removed) */
 /* Wist-je-dat */
 .wjd{background:linear-gradient(135deg,var(--pl),var(--bll));border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;font-size:12px;line-height:1.5}
 .wjd .wjd-label{font-size:10px;font-weight:700;color:var(--pr);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
@@ -188,11 +188,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="dnav"><button onclick="navDay(-1)">‹</button><div class="dtext" id="dateNav" onclick="goToday()"></div><button onclick="navDay(1)" id="navFwd">›</button></div></div>
 <div class="cnt">
 <!-- Home -->
-<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="streakBar"></div><div id="intentionCard"></div><div id="coachTipCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalRings"></div>
-<div class="crow"><div class="card" id="herstelMini"></div><div class="card" id="sleepMini"></div></div>
+<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="streakBar"></div><div id="quoteCard"></div><div id="coachTipCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
+<div class="crow crow3"><div class="card" id="herstelMini"></div><div class="card" id="sleepMini"></div><div class="card" id="faseMini"></div></div>
 <div id="warningsCard"></div><div id="recompCard"></div>
 <div class="cats" id="catCards"></div>
-<div id="faseCard"></div><div id="weekGoalCard"></div><div id="habitCard"></div><div id="badgeCard"></div><div id="wjdCard"></div><div id="conclusionCard"></div></div>
+<div id="weekGoalCard"></div><div id="habitCard"></div><div id="badgeCard"></div><div id="wjdCard"></div><div id="conclusionCard"></div></div>
 <!-- Voeding -->
 <div class="tv" id="tabFood"><div id="foodDrinks"></div><div id="foodForm"></div></div>
 <!-- Gezondheid -->
@@ -311,7 +311,7 @@ function closeP(){document.getElementById('pan').classList.remove('open');docume
 // Render
 function render(){rDateNav();const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rCharts();rCorrelations();rBio()}else if(id==='tabRapport'){rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm()}
 
-function rHome(){rDateNav();rSetupBnr();rStreak();rIntention();rCoachTip();rWeightHero();rQW();rDrinkHome();rGoalRings();rHerstelMini();rWarnings();rRecomp();rCats();rFase();rWeekGoalCard();rHabitCard();rBadgeCard();rWJD();rConclusion()}
+function rHome(){rDateNav();rSetupBnr();rStreak();rQuote();rCoachTip();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rFaseMini();rWarnings();rRecomp();rCats();rWeekGoalCard();rHabitCard();rBadgeCard();rWJD();rConclusion()}
 function rSetupBnr(){document.getElementById('setupBnr').innerHTML=!S.profile?'<div class="card tap glow" onclick="goTab(\'Set\')" style="text-align:center"><strong style="font-size:14px">⚡ Vul je profiel in om te beginnen</strong></div>':''}
 
 // === QUOTES ===
@@ -330,11 +330,8 @@ function calcStreak(asOf){let streak=0;const ref=asOf?new Date(asOf+'T12:00:00')
 
 function rStreak(){const el=document.getElementById('streakBar');if(!el)return;const streak=calcStreak(selD);el.innerHTML=streak>0?'<div class="streak"><div class="fire">🔥</div><div><div class="num">'+streak+'</div><div class="lbl">'+(streak===1?'dag':'dagen')+' op rij</div></div></div>':''}
 
-// === OCHTEND-INTENTIE ===
-function rIntention(){const el=document.getElementById('intentionCard');if(!el)return;const dd=E[selD]||{};const saved=dd.intention||'';if(selD!==tdy()){el.innerHTML='';return}
-  if(saved){el.innerHTML='<div class="intention"><div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">🎯 Vandaag focus ik op</div><div style="font-size:14px;font-weight:600">'+esc(saved)+'</div></div>';return}
-  el.innerHTML='<div class="intention"><div style="font-size:10px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">🎯 '+esc(getIntention())+'</div><div style="display:flex;gap:6px"><input type="text" id="intentInput" placeholder="Jouw intentie..." style="flex:1;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;font-size:14px;background:var(--bg);color:var(--tx);font-family:inherit"><button onclick="saveIntention()" style="padding:8px 14px;border:none;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;font-size:12px;cursor:pointer">✓</button></div></div>'}
-async function saveIntention(){const v=document.getElementById('intentInput')?.value?.trim();if(!v)return;const dk=selD;if(!E[dk])E[dk]={};E[dk].intention=v;await saveRaw(dk);render();toast('Intentie opgeslagen 🎯')}
+// Quote (motivatie zin)
+function rQuote(){const el=document.getElementById('quoteCard');if(!el)return;el.innerHTML='<div class="card" style="text-align:center;padding:10px 14px;font-style:italic;font-size:12px;color:var(--tm);border:1px dashed var(--bd);background:transparent;box-shadow:none">"'+esc(getQuote())+'"</div>'}
 
 // === COACH TIP OF THE DAY ===
 function rCoachTip(){const el=document.getElementById('coachTipCard');if(!el||!S.profile)return void(el&&(el.innerHTML=''));
@@ -363,19 +360,28 @@ function rQW(){const el=document.getElementById('quickWeight');if(!el)return;con
 function rDrinkHome(){const el=document.getElementById('drinkHome');if(!el)return;const dd=E[selD]||{};const dr=dd.drinks||{};const g=getGoals();const totalL=DRINKS.reduce((a,d)=>{return a+(dr[d.k]||0)*d.ml/1000},0);const pct=g.water?Math.min(100,Math.round(totalL/g.water*100)):0;
   el.innerHTML='<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:700">🥤 Drinken</span><span style="font-size:13px;font-weight:800;color:'+(pct>=100?'var(--ac)':'var(--tx)')+'">'+totalL.toFixed(1)+'L'+(g.water?' / '+g.water+'L':'')+'</span></div>'+(g.water?'<div class="gtr" style="margin-bottom:8px"><div class="gf" style="width:'+pct+'%;background:var(--bl)"></div></div>':'')+'<div class="dbar">'+DRINKS.map(d=>{const cnt=dr[d.k]||0;return'<div style="display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px"><div class="dbtn" onclick="addDrink(\''+d.k+'\')"><div class="di">'+d.i+'</div><div class="dv">'+cnt+'</div><div class="dl">'+d.l+' '+d.ml+'ml</div></div>'+(cnt>0?'<button onclick="subDrink(\''+d.k+'\')" style="font-size:10px;color:var(--dn);background:none;border:none;cursor:pointer;padding:2px 8px;font-family:inherit">−1</button>':'')+'</div>'}).join('')+'</div></div>'}
 
-// === GOAL RINGS (replaces bars) ===
-function rGoalRings(){const el=document.getElementById('goalRings');if(!el)return;const g=getGoals(),ft=foodTotals(selD);const rings=[];
-  if(g.cal){const pct=Math.min(100,Math.round(ft.cal/g.cal*100));const col=ft.cal<=g.cal*1.05?'var(--ac)':'var(--dn)';rings.push('<div class="gring">'+svgRing(52,pct,col,5)+'<div><div class="glbl">Kcal</div><div class="gval" style="color:'+col+'">'+ft.cal+'</div><div class="gsub">/ '+g.cal+'</div></div></div>')}
-  if(g.prot){const pct=Math.min(100,Math.round(ft.prot/g.prot*100));rings.push('<div class="gring">'+svgRing(52,pct,'var(--bl)',5)+'<div><div class="glbl">Eiwit</div><div class="gval" style="color:var(--bl)">'+ft.prot+'g</div><div class="gsub">/ '+g.prot+'g</div></div></div>')}
-  el.innerHTML='<div class="grings">'+rings.join('')+'</div>'}
+// Goal bars (compact)
+function rGoalBars(){const el=document.getElementById('goalBars');if(!el)return;const g=getGoals(),ft=foodTotals(selD);const bs=[];
+  if(g.cal)bs.push(gBar('Kcal',ft.cal,g.cal,'',ft.cal<=g.cal*1.05?'var(--ac)':'var(--dn)'));
+  if(g.prot)bs.push(gBar('Eiwit',ft.prot,g.prot,'g','var(--bl)'));
+  el.innerHTML=bs.join('')}
+function gBar(l,c,t,u,col){const p=Math.min(100,Math.round(c/t*100));return'<div class="gb"><div class="gl">'+esc(l)+'</div><div class="gv"><span class="gc">'+c+esc(u)+'</span><span class="gt">/ '+t+esc(u)+'</span></div><div class="gtr"><div class="gf" style="width:'+p+'%;background:'+col+'"></div></div></div>'}
 
-// Herstel + sleep mini
+// Herstel + sleep mini (compact)
 function rHerstelMini(){const hel=document.getElementById('herstelMini');const sel=document.getElementById('sleepMini');if(!hel||!sel)return;const dd=E[selD]||{};
-  if(dd.sleep?.hours){sel.innerHTML='<div style="font-size:10px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Slaap</div><div style="font-size:22px;font-weight:800;margin:2px 0">'+dd.sleep.hours+'u</div><div style="font-size:11px;color:var(--tm)">Kwaliteit: '+(dd.sleep.quality||'—')+'/5</div>'}else{sel.innerHTML='<div style="font-size:10px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Slaap</div><div style="font-size:16px;color:var(--tm);margin:4px 0">—</div>'}
+  if(dd.sleep?.hours){sel.innerHTML='<div style="font-size:11px;color:var(--tm)">Slaap</div><div style="font-size:20px;font-weight:700">'+dd.sleep.hours+'u</div><div style="font-size:11px;color:var(--tm)">Kwaliteit: '+(dd.sleep.quality||'—')+'/5</div>'}else{sel.innerHTML='<div style="font-size:11px;color:var(--tm)">Slaap</div><div style="font-size:14px;color:var(--tm)">—</div>'}
   const yd=new Date(selD+'T12:00:00');yd.setDate(yd.getDate()-1);const ydk=yd.getFullYear()+'-'+P(yd.getMonth()+1)+'-'+P(yd.getDate());const ydd=E[ydk];const sleepQ=dd.sleep?.quality||3;const sleepH=dd.sleep?.hours||7;const stress=ydd?.mental_avond?.stress||ydd?.mental_middag?.stress||3;const trained=ydd?.dayPlan&&ydd.dayPlan!=='geen'?1:0;let sc=50;sc+=(sleepQ-3)*10;sc+=(sleepH-7)*5;sc-=(stress-3)*8;if(trained)sc-=10;sc=Math.max(0,Math.min(100,sc));const emoji=sc>=65?'🟢':sc>=40?'🟠':'🔴';const lbl=sc>=65?'Klaar':sc>=40?'Matig':'Rust';
-  // Extended explanation
-  const reasons=[];if(sleepH<7)reasons.push('weinig slaap');if(sleepQ<=2)reasons.push('lage slaapkwaliteit');if(stress>=4)reasons.push('hoge stress');if(trained)reasons.push('training gisteren');const expl=reasons.length?reasons.join(', '):'goed hersteld';
-  hel.innerHTML='<div style="font-size:10px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Herstel</div><div style="font-size:26px;margin:2px 0">'+emoji+'</div><div style="font-size:11px;font-weight:700">'+lbl+'</div><div style="font-size:9px;color:var(--tm);margin-top:2px">'+esc(expl)+'</div>'}
+  hel.innerHTML='<div style="font-size:11px;color:var(--tm)">Herstel</div><div style="font-size:24px">'+emoji+'</div><div style="font-size:11px;font-weight:600">'+lbl+'</div>'}
+
+// Fase mini (compact, in 3-col row)
+function rFaseMini(){const el=document.getElementById('faseMini');if(!el||!S.profile)return void(el&&(el.innerHTML='<div style="font-size:11px;color:var(--tm)">Fase</div><div style="font-size:14px;color:var(--tm)">—</div>'));
+  const startDate=S.faseStart||S.profile._created||tdy();if(!S.faseStart){S.faseStart=tdy();saveS()}
+  const faseLen=S.faseCutLen||8,breakLen=S.faseBreakLen||2;
+  const daysSince=Math.floor((new Date().getTime()-new Date(startDate+'T12:00:00').getTime())/(1000*60*60*24));
+  const cycleDay=daysSince%((faseLen+breakLen)*7);const weekInCycle=Math.floor(cycleDay/7)+1;const inCut=weekInCycle<=faseLen;
+  const fase=inCut?'Cut':'Onderh.';const weekNum=inCut?weekInCycle:weekInCycle-faseLen;const totalWeeks=inCut?faseLen:breakLen;
+  const emoji=inCut?'🔥':'🛋️';
+  el.innerHTML='<div style="font-size:11px;color:var(--tm)">Fase</div><div style="font-size:18px">'+emoji+'</div><div style="font-size:11px;font-weight:600">'+fase+'</div><div style="font-size:9px;color:var(--tm)">Wk '+weekNum+'/'+totalWeeks+'</div>'}
 
 // === WARNINGS SYSTEM ===
 function rWarnings(){const el=document.getElementById('warningsCard');if(!el||!S.profile)return void(el&&(el.innerHTML=''));const warns=[];const dates=Object.keys(E).sort().reverse().slice(0,14);
@@ -413,15 +419,7 @@ function rCats(){const el=document.getElementById('catCards');if(!el)return;cons
   cards.push('<div class="card tap cc" onclick="tab(\'Mental\',document.querySelectorAll(\'.ni\')[3])"><div class="ci" style="background:var(--dl)">🧠</div><div class="cinfo"><div class="cn">Mentaal</div><div class="cs">'+mFilled+'/3 ingevuld</div></div><div class="cst '+(mFilled>0?'d':'e')+'">'+(mFilled>0?mFilled+'/3':'→')+'</div></div>');
   el.innerHTML=cards.join('')}
 
-// Fase tracker
-function rFase(){const el=document.getElementById('faseCard');if(!el||!S.profile)return void(el&&(el.innerHTML=''));
-  const startDate=S.faseStart||S.profile._created||tdy();if(!S.faseStart){S.faseStart=tdy();saveS()}
-  const faseLen=S.faseCutLen||8,breakLen=S.faseBreakLen||2;const totalCycle=faseLen+breakLen;
-  const daysSince=Math.floor((new Date().getTime()-new Date(startDate+'T12:00:00').getTime())/(1000*60*60*24));
-  const cycleDay=daysSince%((faseLen+breakLen)*7);const weekInCycle=Math.floor(cycleDay/7)+1;const inCut=weekInCycle<=faseLen;
-  const fase=inCut?'Cut':'Onderhoud';const weekNum=inCut?weekInCycle:weekInCycle-faseLen;const totalWeeks=inCut?faseLen:breakLen;
-  const pct=Math.round(weekNum/totalWeeks*100);const col=inCut?'var(--ac)':'var(--bl)';const emoji=inCut?'🔥':'🛋️';
-  el.innerHTML='<div class="card" style="padding:12px 16px"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:12px;font-weight:700">'+emoji+' '+fase+'-fase</div><div style="font-size:11px;color:var(--tm)">Week '+weekNum+' / '+totalWeeks+'</div></div><div class="gtr" style="margin-top:6px"><div class="gf" style="width:'+pct+'%;background:'+col+'"></div></div>'+(inCut&&weekNum>=faseLen-1?'<div style="font-size:11px;color:var(--or);margin-top:4px">⚠️ Bijna tijd voor onderhoudsfase</div>':'')+'</div>'}
+// (fase tracker now in compact row via rFaseMini)
 
 // === HABIT FORMATION ===
 function rHabitCard(){const el=document.getElementById('habitCard');if(!el||!S.profile)return void(el&&(el.innerHTML=''));const habits=[];
@@ -576,8 +574,7 @@ function rWeekReport(){const el=document.getElementById('weekReport');if(!el)ret
 // === WEEK COMPARISON ===
 function rWeekCompare(){const el=document.getElementById('weekCompare');if(!el)return;const thisWeek=wkDates();const prevWeek=wkDates(-1);const calc=dates=>{let cals=[],prots=[],sleeps=[],steps=[];dates.forEach(d=>{const dd=E[d];if(!dd)return;const ft=foodTotals(d);if(ft.cal)cals.push(ft.cal);if(ft.prot)prots.push(ft.prot);if(dd.sleep?.hours)sleeps.push(dd.sleep.hours);if(dd.sport?.steps)steps.push(dd.sport.steps)});const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;return{cal:avg(cals),prot:avg(prots),sleep:sleeps.length?(sleeps.reduce((a,b)=>a+b,0)/sleeps.length).toFixed(1):null,steps:avg(steps)}};
   const tw=calc(thisWeek),pw=calc(prevWeek);if(!pw.cal&&!pw.sleep){el.innerHTML='';return}
-  const comp=(cur,prev,unit,lower)=>{if(!cur||!prev)return'—';const diff=cur-prev;const better=lower?diff<0:diff>0;return'<span style="color:'+(better?'var(--ac)':'var(--dn)');return(diff>0?'+':'')+diff+unit+' '+(better?'📈':'📉')};
-  const row=(label,cur,prev,unit,lower)=>{if(!cur||!prev)return '';const diff=cur-prev;const better=lower?diff<0:diff>0;const sign=diff>0?'+':'';return'<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px"><span>'+label+'</span><span style="font-weight:700;color:'+(better?'var(--ac)':'var(--dn)')+'">'+sign+diff+unit+(better?' ↑':' ↓')+'</span></div>'};
+  const row=(label,cur,prev,unit,lower)=>{if(!cur||!prev)return '';const diff=Math.round((cur-prev)*10)/10;const better=lower?diff<0:diff>0;const sign=diff>0?'+':'';return'<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px"><span>'+label+'</span><span style="font-weight:700;color:'+(better?'var(--ac)':'var(--dn)')+'">'+sign+diff+unit+(better?' ↑':' ↓')+'</span></div>'};
   const rows=row('Kcal',tw.cal,pw.cal,' kcal',true)+row('Eiwit',tw.prot,pw.prot,'g',false)+row('Slaap',tw.sleep?parseFloat(tw.sleep):null,pw.sleep?parseFloat(pw.sleep):null,'u',false)+row('Stappen',tw.steps,pw.steps,'',false);
   if(!rows){el.innerHTML='';return}
   el.innerHTML='<div class="card" style="padding:12px 16px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">📊 vs vorige week</div>'+rows+'</div>'}
