@@ -260,7 +260,7 @@ function togAuth(){aMode=aMode==='login'?'register':'login';document.getElementB
 async function doAuth(){const em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPass').value,msg=document.getElementById('authMsg');if(!em||!pw){msg.innerHTML='<div class="lerr">Vul alles in.</div>';return}document.getElementById('authBtn').disabled=true;let r;if(aMode==='register'){r=await sb.auth.signUp({email:em,password:pw});if(!r.error){msg.innerHTML='<div class="lsuc">Account aangemaakt!</div>';document.getElementById('authBtn').disabled=false;return}}else{r=await sb.auth.signInWithPassword({email:em,password:pw})}if(r.error){msg.innerHTML='<div class="lerr">'+esc(r.error.message)+'</div>';document.getElementById('authBtn').disabled=false;return}U=r.data.user;showApp()}
 async function doLogout(){await sb.auth.signOut();U=null;E={};S={};document.getElementById('appWrap').style.display='none';document.getElementById('loginScreen').style.display='flex'}
 async function checkSess(){const{data}=await sb.auth.getSession();if(data.session){U=data.session.user;showApp()}}
-async function showApp(){document.getElementById('loginScreen').style.display='none';document.getElementById('appWrap').style.display='block';document.getElementById('uEmail').textContent=U.email;await loadD();render()}
+async function showApp(){document.getElementById('loginScreen').style.display='none';document.getElementById('appWrap').style.display='block';document.getElementById('uEmail').textContent=U.email;await loadD();await loadSyncData();render()}
 
 // DB with sync indicator
 function syncUI(saving){const dot=document.getElementById('syncDot');if(dot)dot.className='sync-dot'+(saving?' saving':'')}
@@ -289,17 +289,38 @@ function sparkSVG(vals,w,h,color){if(!vals.length)return '';const nums=vals.filt
 function fireConfetti(){const w=document.createElement('div');w.className='confetti-wrap';document.body.appendChild(w);const colors=['#22c55e','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#ec4899'];for(let i=0;i<50;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.animationDelay=Math.random()*1+'s';c.style.animationDuration=(2+Math.random()*2)+'s';w.appendChild(c)}setTimeout(()=>w.remove(),4000)}
 
 // === FOOD ===
-function rFoodForm(){const el=document.getElementById('foodForm');if(!el)return;const dd=E[selD]||{};const meals=dd.meals||{};const ft=foodTotals(selD);const g=getGoals();
-  el.innerHTML='<div class="st" style="margin-top:0">🍽️ Voeding</div>'+(g.cal?'<div class="card" style="text-align:center;padding:14px"><div style="font-size:28px;font-weight:800;color:'+(ft.cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'">'+ft.cal+' <span style="font-size:14px;font-weight:500;color:var(--tm)">/ '+g.cal+' kcal</span></div><div class="gtr" style="margin-top:8px"><div class="gf" style="width:'+Math.min(100,Math.round(ft.cal/g.cal*100))+'%;background:'+(ft.cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'"></div></div><div style="font-size:11px;color:var(--tm);margin-top:6px">'+ft.prot+'g eiwit · '+ft.carbs+'g kh · '+ft.fat+'g vet</div></div>':'')+
-  MEALS.map(m=>{const ml=meals[m]||{};const hasData=ml.cal||ml.prot;const icon={ontbijt:'🌅',lunch:'☀️',avondeten:'🌙',snacks:'🍿'}[m];
-    return'<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><span style="font-size:13px;font-weight:700">'+icon+' '+m.charAt(0).toUpperCase()+m.slice(1)+'</span>'+(hasData?'<span style="font-size:12px;font-weight:700;color:var(--ac)">'+ml.cal+' kcal</span>':'')+'</div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="fm_'+m+'_c" value="'+(ml.cal||'')+'" inputmode="numeric" placeholder="0"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="fm_'+m+'_p" value="'+(ml.prot||'')+'" inputmode="numeric" placeholder="0"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="fm_'+m+'_k" value="'+(ml.carbs||'')+'" inputmode="numeric" placeholder="0"></div><div class="fld"><label>Vet (g)</label><input type="number" id="fm_'+m+'_f" value="'+(ml.fat||'')+'" inputmode="numeric" placeholder="0"></div></div><button class="btn" onclick="saveMeal(\''+m+'\')" style="font-size:12px;padding:8px">Opslaan '+icon+'</button></div>'}).join('')}
+function rFoodForm(){const el=document.getElementById('foodForm');if(!el)return;const dd=E[selD]||{};const ft=foodTotals(selD);const g=getGoals();
+  // Check for synced data
+  const synced=dd._synced_food;const src=synced?'🔄 Apple Health':'✏️ Handmatig';
+  const cal=synced?.kcal||ft.cal;const prot=synced?.prot||ft.prot;const carbs=synced?.carbs||ft.carbs;const fat=synced?.fat||ft.fat;
+  const calPct=g.cal?Math.min(100,Math.round(cal/g.cal*100)):0;const protPct=g.prot?Math.min(100,Math.round(prot/g.prot*100)):0;
+  el.innerHTML='<div class="st" style="margin-top:0">🍽️ Voeding <span style="font-size:10px;color:var(--tm);font-weight:500">'+src+'</span></div>'+
+  (cal>0?'<div class="card" style="text-align:center;padding:14px"><div style="font-size:28px;font-weight:800;color:'+(g.cal&&cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'">'+cal+' <span style="font-size:14px;font-weight:500;color:var(--tm)">'+(g.cal?'/ '+g.cal+' kcal':'kcal')+'</span></div>'+(g.cal?'<div class="gtr" style="margin-top:8px"><div class="gf" style="width:'+calPct+'%;background:'+(cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'"></div></div>':'')+'<div style="display:flex;justify-content:center;gap:16px;margin-top:8px;font-size:12px;color:var(--tm)"><span><strong style="color:var(--bl)">'+prot+'g</strong> eiwit'+(g.prot?' <span style="font-size:10px">('+protPct+'%)</span>':'')+'</span><span><strong>'+carbs+'g</strong> kh</span><span><strong>'+fat+'g</strong> vet</span></div></div>':'')+
+  '<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:8px">📝 Quick-log totalen</div><div style="font-size:11px;color:var(--tm);margin-bottom:8px">Kopieer je totalen uit Virtuafood, of laat Apple Health syncen.</div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="fq_cal" value="'+(dd.meals?.totaal?.cal||'')+'" inputmode="numeric" placeholder="0"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="fq_prot" value="'+(dd.meals?.totaal?.prot||'')+'" inputmode="numeric" placeholder="0"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="fq_carbs" value="'+(dd.meals?.totaal?.carbs||'')+'" inputmode="numeric" placeholder="0"></div><div class="fld"><label>Vet (g)</label><input type="number" id="fq_fat" value="'+(dd.meals?.totaal?.fat||'')+'" inputmode="numeric" placeholder="0"></div></div><button class="btn" onclick="saveQuickLog()" style="font-size:12px;padding:8px">Opslaan 🍽️</button></div>'+
+  (synced?'<div class="info" style="font-size:11px">🔄 Gesynct op '+new Date(synced._ts).toLocaleTimeString('nl',{hour:'2-digit',minute:'2-digit'})+'<br>Handmatige invoer overschrijft sync data.</div>':'')}
 
-async function saveMeal(triggered){const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].meals)E[dk].meals={};
-  MEALS.forEach(m=>{const ce=document.getElementById('fm_'+m+'_c');if(!ce)return;
-    const c=parseFloat(ce.value)||0,p=parseFloat(document.getElementById('fm_'+m+'_p')?.value)||0;
-    const k=parseFloat(document.getElementById('fm_'+m+'_k')?.value)||0,f=parseFloat(document.getElementById('fm_'+m+'_f')?.value)||0;
-    if(!c&&!p&&!k&&!f){delete E[dk].meals[m]}else{E[dk].meals[m]={cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f),_ts:Date.now()}}});
-  await saveRaw(dk);render();toast(triggered+' opgeslagen ✓')}
+async function saveQuickLog(){const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].meals)E[dk].meals={};
+  const c=parseFloat(document.getElementById('fq_cal')?.value)||0;
+  const p=parseFloat(document.getElementById('fq_prot')?.value)||0;
+  const k=parseFloat(document.getElementById('fq_carbs')?.value)||0;
+  const f=parseFloat(document.getElementById('fq_fat')?.value)||0;
+  if(!c&&!p&&!k&&!f){delete E[dk].meals.totaal}else{E[dk].meals.totaal={cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f),_ts:Date.now()}}
+  await saveRaw(dk);render();toast('Voeding opgeslagen ✓')}
+
+// Merge synced food data into totals
+function foodTotalsMerged(dk){const dd=E[dk];const ft=foodTotals(dk);const synced=dd?._synced_food;
+  if(synced&&!ft.cal)return{cal:Math.round(synced.kcal||0),prot:Math.round(synced.prot||0),carbs:Math.round(synced.carbs||0),fat:Math.round(synced.fat||0)};
+  return ft}
+
+// Load synced data from health_sync table
+async function loadSyncData(){if(!U)return;try{
+  const{data:rows}=await sb.from('health_sync').select('date_key,data').eq('user_id',U.id);
+  if(!rows)return;rows.forEach(r=>{if(!E[r.date_key])E[r.date_key]={};
+    const d=r.data;if(d.kcal||d.prot)E[r.date_key]._synced_food={kcal:d.kcal||0,prot:d.prot||0,carbs:d.carbs||0,fat:d.fat||0,_ts:Date.now()};
+    if(d.weight&&!E[r.date_key]?.health?.weight){if(!E[r.date_key].health)E[r.date_key].health={};E[r.date_key].health.weight=d.weight}
+    if(d.steps&&!E[r.date_key]?.sport?.steps){if(!E[r.date_key].sport)E[r.date_key].sport={};E[r.date_key].sport.steps=Math.round(d.steps)}
+    if(d.sleepMinutes&&!E[r.date_key]?.sleep?.hours){E[r.date_key].sleep={hours:Math.round(d.sleepMinutes/60*2)/2,_synced:true}}
+  });saveCache()}catch(e){}}
 
 function closeP(){document.getElementById('pan').classList.remove('open');document.getElementById('panOv').classList.remove('open');portionItem=null}
 
@@ -515,7 +536,8 @@ function rSetForm(){const el=document.getElementById('settingsForm');if(!el)retu
   '<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:8px">Supplementen</div><div class="fld"><textarea id="sSup" style="min-height:70px">'+(S.supplements||['Creatine','Vitamine D','Omega-3','Multivitamine']).join('\n')+'</textarea></div><button class="btn" onclick="saveSup()">Opslaan</button></div>'+
   '<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:8px">🎯 Weekdoelen</div><div class="fr"><div class="fld"><label>Kracht (x/wk)</label><input type="number" id="wgK" value="'+(S.weekGoals?.kracht||3)+'"></div><div class="fld"><label>Cardio (x/wk)</label><input type="number" id="wgC" value="'+(S.weekGoals?.cardio||4)+'"></div></div><div class="fr"><div class="fld"><label>Stappen (wk totaal)</label><input type="number" id="wgSt" value="'+(S.weekGoals?.stappen||50000)+'"></div><div class="fld"><label>Gem. slaap (u)</label><input type="number" id="wgSl" step="0.5" value="'+(S.weekGoals?.slaap||7)+'"></div></div><button class="btn" onclick="saveWG()">Weekdoelen opslaan</button></div>'+
   '<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:8px">Progressiefoto\'s</div><div class="fld"><input type="file" accept="image/*" multiple onchange="upPhotos(this)" style="font-size:12px"></div><div id="photoGal"></div></div>'+
-  '<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:20px">Locked In v6.0 💪🏼</div>';
+  '<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:8px">🔄 Apple Health Sync</div><div style="font-size:11px;color:var(--tm);margin-bottom:8px">Stel een sync key in en gebruik de Apple Shortcut om data automatisch te syncen vanuit Apple Health.</div><div class="fld"><label>Sync Key</label><input type="text" id="sSyncKey" value="'+(S.sync_key||'')+'" placeholder="bijv. mijn-sync-2024"></div><button class="btn" onclick="saveSyncKey()" style="margin-bottom:8px">Sync Key opslaan 🔑</button>'+(S.sync_key?'<div class="info">✅ Sync key actief. Configureer de Apple Shortcut met deze key.</div>':'')+'</div>'+
+  '<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:20px">Locked In v6.1 💪🏼</div>';
   loadPhotos()}
 
 function nv(id){const x=document.getElementById(id)?.value?.trim();return x?parseFloat(x):null}
@@ -523,6 +545,7 @@ function v(id){return document.getElementById(id)?.value?.trim()||''}
 function savePro(){const p={age:nv('sAge'),gender:v('sGen'),height:nv('sHgt'),weight:nv('sWgt'),goalWeight:nv('sGW'),activity:v('sAct')?parseFloat(v('sAct')):1.2,tempo:v('sTempo')||'normaal'};if(!p.age||!p.gender||!p.height||!p.weight){toast('Vul alle velden in','⚠️');return}S.profile=p;const gR=calcG(p,'geen'),gK=calcG(p,'kracht'),gB=calcG(p,'kracht_cardio');document.getElementById('calcRes').innerHTML='<div class="info"><strong>BMR:</strong> '+gR.bmr+' kcal<br>🛋️ <strong>'+gR.cal+'</strong> · 🏋️ <strong>'+gK.cal+'</strong> · 💪 <strong>'+gB.cal+'</strong><br>Eiwit: <strong>'+gR.prot+'g</strong> · Water: <strong>'+gR.water+'L</strong></div>';saveS();render();toast('Profiel opgeslagen ✓')}
 function saveBA(){S.bioAge=nv('sBA');S.realAge=nv('sRA');S.bioKracht=nv('sBK');S.bioFlex=nv('sBF');S.bioMeta=nv('sBM');S.bioCardio=nv('sBC');saveS();render();toast('BioAge opgeslagen ✓')}
 function saveSup(){const t=document.getElementById('sSup')?.value?.trim();S.supplements=t?t.split('\n').map(s=>s.trim()).filter(Boolean):null;saveS();toast('Supplementen opgeslagen ✓')}
+function saveSyncKey(){const k=document.getElementById('sSyncKey')?.value?.trim();if(!k){toast('Vul een sync key in','⚠️');return}S.sync_key=k;saveS();render();toast('Sync key opgeslagen 🔑')}
 function saveWG(){S.weekGoals={kracht:nv('wgK')||3,cardio:nv('wgC')||4,stappen:nv('wgSt')||50000,slaap:nv('wgSl')||7};saveS();render();toast('Weekdoelen opgeslagen ✓')}
 function upPhotos(inp){if(!inp.files.length)return;if(!S.photos)S.photos=[];Array.from(inp.files).slice(0,5).forEach(f=>{const r=new FileReader();r.onload=function(e){S.photos.push({data:e.target.result,date:tdy(),ts:Date.now()});if(S.photos.length>50)S.photos=S.photos.slice(-50);saveS();loadPhotos()};r.readAsDataURL(f)})}
 function loadPhotos(){const el=document.getElementById('photoGal');if(!el)return;el.innerHTML=S.photos?.length?'<div class="photos">'+S.photos.slice().reverse().slice(0,20).map(p=>'<img src="'+p.data+'" title="'+p.date+'">').join('')+'</div>':'<div style="font-size:12px;color:var(--tm)">Nog geen foto\'s</div>'}
