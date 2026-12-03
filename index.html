@@ -247,9 +247,11 @@ function latestW(){const ds=Object.keys(E).sort().reverse();for(const d of ds)if
 function calcG(pro,dt){const cw=latestW()||pro.weight;const b=bmr(cw,pro.height,pro.age,pro.gender);const base=Math.round(b*(pro.activity||1.2));const ex=spEx(dt||'geen'),tdee=base+ex;const dp={rustig:.15,normaal:.20,snel:.25}[pro.tempo||'normaal']||.20;let cal=tdee;if(pro.goalWeight&&cw){if(pro.goalWeight<cw)cal=Math.round(tdee*(1-dp));else if(pro.goalWeight>cw)cal=Math.round(tdee*1.1)}return{bmr:Math.round(b),tdee,cal,prot:Math.round(cw*1.8),water:Math.round(cw*.033*10)/10,sleep:7.5,dp,ex,cw}}
 function getGoals(){const g={};const dt=E[selD]?.dayPlan||'geen';if(S.profile){const a=calcG(S.profile,dt);g.cal=a.cal;g.prot=a.prot;g.water=a.water;g.sleep=a.sleep;g._a=a}if(S.goalCal)g.cal=S.goalCal;if(S.goalProt)g.prot=S.goalProt;if(S.goalWater)g.water=S.goalWater;if(S.goalSleep)g.sleep=S.goalSleep;return g}
 function foodTotals(dk){const dd=E[dk];if(!dd)return{cal:0,prot:0,carbs:0,fat:0};
-  // Manual meals first
-  let c=0,p=0,k=0,f=0;if(dd.meals){MEALS.forEach(m=>{const ml=dd.meals[m];if(!ml)return;c+=ml.cal||0;p+=ml.prot||0;k+=ml.carbs||0;f+=ml.fat||0})}
-  // Fall back to synced data if no manual entry
+  let c=0,p=0,k=0,f=0;
+  if(dd.meals){// Quick-log totaal first
+    const t=dd.meals.totaal;if(t){c=t.cal||0;p=t.prot||0;k=t.carbs||0;f=t.fat||0}
+    // Also add per-meal entries if any
+    MEALS.forEach(m=>{const ml=dd.meals[m];if(!ml)return;c+=ml.cal||0;p+=ml.prot||0;k+=ml.carbs||0;f+=ml.fat||0})}
   if(!c&&!p&&dd._synced_food){const s=dd._synced_food;c=s.kcal||0;p=s.prot||0;k=s.carbs||0;f=s.fat||0}
   return{cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f)}}
 function haptic(){try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
@@ -649,14 +651,18 @@ function impJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReader()
 // === HISTORY (with supplements filter) ===
 let hFilt='all';
 function fHist(f,btn){hFilt=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');rHist()}
+function hItem(date,cat,icon,label,detail,delKey){return'<div class="hi"><div style="flex:1"><div style="display:flex;align-items:center;gap:6px"><span style="font-weight:600;font-size:12px">'+icon+' '+label+'</span><button onclick="delHist(\''+date+'\',\''+delKey+'\')" style="font-size:9px;color:var(--dn);background:none;border:1px solid var(--dn);border-radius:6px;padding:1px 6px;cursor:pointer;font-family:inherit;opacity:.5">✕</button></div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right;max-width:50%">'+detail+'</div></div>'}
+async function delHist(date,key){if(!confirm('Verwijder '+key+' van '+fmtD(date)+'?'))return;
+  if(key==='health')delete E[date].health;else if(key==='meals')delete E[date].meals;else if(key==='drinks')delete E[date].drinks;else if(key==='sleep')delete E[date].sleep;else if(key.startsWith('mental_'))delete E[date][key];else if(key==='supplements'&&E[date].health)delete E[date].health.supplements;
+  if(E[date]&&!Object.keys(E[date]).filter(k=>k!=='dayPlan'&&k!=='_synced_food').length)delete E[date];
+  await saveRaw(date);render();toast('Verwijderd ✓')}
 function rHist(){const el=document.getElementById('histList');if(!el)return;const sorted=Object.keys(E).sort().reverse();if(!sorted.length){el.innerHTML='<div class="empty"><div class="ej">📊</div><p>Nog geen data.</p></div>';return}let h='';sorted.forEach(date=>{const dd=E[date];
-  if((hFilt==='all'||hFilt==='health')&&dd.health){const x=dd.health;h+='<div class="hi"><div><div style="font-weight:600;font-size:12px">💚 Gezondheid</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+[x.weight&&x.weight+'kg',x.mBuik&&'buik:'+x.mBuik,x.supplements?.length&&x.supplements.join(', ')].filter(Boolean).join(' · ')+'</div></div>'}
-  if((hFilt==='all'||hFilt==='food')&&dd.meals){const ft=foodTotals(date);if(ft.cal)h+='<div class="hi"><div><div style="font-weight:600;font-size:12px">🍽️ Eten</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+ft.cal+'kcal · '+ft.prot+'g eiwit</div></div>'}
-  if((hFilt==='all'||hFilt==='drinks')&&dd.drinks&&Object.keys(dd.drinks).length){h+='<div class="hi"><div><div style="font-weight:600;font-size:12px">🥤 Drinken</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+DRINKS.map(d=>dd.drinks[d.k]?dd.drinks[d.k]+d.i:'').filter(Boolean).join(' ')+'</div></div>'}
-  if((hFilt==='all'||hFilt==='sleep')&&dd.sleep){h+='<div class="hi"><div><div style="font-weight:600;font-size:12px">😴 Slaap</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+(dd.sleep.hours||'?')+'u · kwaliteit:'+(dd.sleep.quality||'?')+'/5</div></div>'}
-  if((hFilt==='all'||hFilt==='mental')){['ochtend','middag','avond'].forEach(sl=>{const m=dd['mental_'+sl];if(!m)return;h+='<div class="hi"><div><div style="font-weight:600;font-size:12px">🧠 '+sl+'</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">stemming:'+m.mood+'/5 energie:'+m.energy+'/5</div></div>'})}
-  // Supplements in history (FIX)
-  if((hFilt==='all'||hFilt==='supplements')&&dd.health?.supplements?.length){h+='<div class="hi"><div><div style="font-weight:600;font-size:12px">💊 Supplementen</div><div style="font-size:11px;color:var(--tm)">'+esc(fmtD(date))+'</div></div><div style="font-size:11px;text-align:right">'+dd.health.supplements.join(', ')+'</div></div>'}
+  if((hFilt==='all'||hFilt==='health')&&dd.health){const x=dd.health;h+=hItem(date,'health','💚','Gezondheid',[x.weight&&x.weight+'kg',x.mBuik&&'buik:'+x.mBuik,x.supplements?.length&&x.supplements.join(', ')].filter(Boolean).join(' · '),'health')}
+  if((hFilt==='all'||hFilt==='food')&&dd.meals){const ft=foodTotals(date);if(ft.cal)h+=hItem(date,'food','🍽️','Eten',ft.cal+'kcal · '+ft.prot+'g eiwit','meals')}
+  if((hFilt==='all'||hFilt==='drinks')&&dd.drinks&&Object.keys(dd.drinks).length){h+=hItem(date,'drinks','🥤','Drinken',DRINKS.map(d=>dd.drinks[d.k]?dd.drinks[d.k]+d.i:'').filter(Boolean).join(' '),'drinks')}
+  if((hFilt==='all'||hFilt==='sleep')&&dd.sleep){h+=hItem(date,'sleep','😴','Slaap',(dd.sleep.hours||'?')+'u · kwaliteit:'+(dd.sleep.quality||'?')+'/5','sleep')}
+  if((hFilt==='all'||hFilt==='mental')){['ochtend','middag','avond'].forEach(sl=>{const m=dd['mental_'+sl];if(!m)return;h+=hItem(date,'mental','🧠',sl,'stemming:'+m.mood+'/5 energie:'+m.energy+'/5','mental_'+sl)})}
+  if((hFilt==='all'||hFilt==='supplements')&&dd.health?.supplements?.length){h+=hItem(date,'supplements','💊','Supplementen',dd.health.supplements.join(', '),'supplements')}
 });el.innerHTML=h||'<div class="empty"><div class="ej">🔍</div><p>Geen resultaten.</p></div>'}
 
 // Nav
