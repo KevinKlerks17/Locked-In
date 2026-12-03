@@ -183,7 +183,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="dnav"><button onclick="navDay(-1)">‹</button><div class="dtext" id="dateNav" onclick="goToday()"></div><button onclick="navDay(1)" id="navFwd">›</button></div></div>
 <div class="cnt">
 <!-- Home -->
-<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="syncBar"></div><div id="streakBar"></div><div id="quoteCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
+<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="streakBar"></div><div id="quoteCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
 <div class="crow"><div class="card" id="herstelMini"></div><div class="card" id="sleepMini"></div><div class="card" id="faseMini"></div></div>
 <div id="warningsCard"></div><div id="recompCard"></div>
 <div class="cats" id="catCards"></div>
@@ -295,14 +295,10 @@ function fireConfetti(){const w=document.createElement('div');w.className='confe
 
 // === FOOD ===
 function rFoodForm(){const el=document.getElementById('foodForm');if(!el)return;const dd=E[selD]||{};const ft=foodTotals(selD);const g=getGoals();
-  // Check for synced data
-  const synced=dd._synced_food;const src=synced?'🔄 Apple Health':'✏️ Handmatig';
-  const cal=synced?.kcal||ft.cal;const prot=synced?.prot||ft.prot;const carbs=synced?.carbs||ft.carbs;const fat=synced?.fat||ft.fat;
-  const calPct=g.cal?Math.min(100,Math.round(cal/g.cal*100)):0;const protPct=g.prot?Math.min(100,Math.round(prot/g.prot*100)):0;
-  el.innerHTML='<div class="st" style="margin-top:0">🍽️ Voeding <span style="font-size:10px;color:var(--tm);font-weight:500">'+src+'</span></div>'+
-  (cal>0?'<div class="card" style="text-align:center;padding:14px"><div style="font-size:28px;font-weight:800;color:'+(g.cal&&cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'">'+cal+' <span style="font-size:14px;font-weight:500;color:var(--tm)">'+(g.cal?'/ '+g.cal+' kcal':'kcal')+'</span></div>'+(g.cal?'<div class="gtr" style="margin-top:8px"><div class="gf" style="width:'+calPct+'%;background:'+(cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'"></div></div>':'')+'<div style="display:flex;justify-content:center;gap:16px;margin-top:8px;font-size:12px;color:var(--tm)"><span><strong style="color:var(--bl)">'+prot+'g</strong> eiwit'+(g.prot?' <span style="font-size:10px">('+protPct+'%)</span>':'')+'</span><span><strong>'+carbs+'g</strong> kh</span><span><strong>'+fat+'g</strong> vet</span></div></div>':'')+
-  '<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:8px">📝 Quick-log totalen</div><div style="font-size:11px;color:var(--tm);margin-bottom:8px">Kopieer je totalen uit Virtuafood, of laat Apple Health syncen.</div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="fq_cal" value="'+(dd.meals?.totaal?.cal||'')+'" inputmode="numeric" placeholder="0"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="fq_prot" value="'+(dd.meals?.totaal?.prot||'')+'" inputmode="numeric" placeholder="0"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="fq_carbs" value="'+(dd.meals?.totaal?.carbs||'')+'" inputmode="numeric" placeholder="0"></div><div class="fld"><label>Vet (g)</label><input type="number" id="fq_fat" value="'+(dd.meals?.totaal?.fat||'')+'" inputmode="numeric" placeholder="0"></div></div><button class="btn" onclick="saveQuickLog()" style="font-size:12px;padding:8px">Opslaan 🍽️</button></div>'+
-  (synced?'<div class="info" style="font-size:11px">🔄 Gesynct op '+new Date(synced._ts).toLocaleTimeString('nl',{hour:'2-digit',minute:'2-digit'})+'<br>Handmatige invoer overschrijft sync data.</div>':'')}
+  const calPct=g.cal&&ft.cal?Math.min(100,Math.round(ft.cal/g.cal*100)):0;
+  el.innerHTML='<div class="st" style="margin-top:0">🍽️ Voeding</div>'+
+  (ft.cal>0?'<div class="card" style="text-align:center;padding:14px"><div style="font-size:28px;font-weight:800;color:'+(g.cal&&ft.cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'">'+ft.cal+' <span style="font-size:14px;font-weight:500;color:var(--tm)">'+(g.cal?'/ '+g.cal+' kcal':'kcal')+'</span></div>'+(g.cal?'<div class="gtr" style="margin-top:8px"><div class="gf" style="width:'+calPct+'%;background:'+(ft.cal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'"></div></div>':'')+'<div style="display:flex;justify-content:center;gap:16px;margin-top:8px;font-size:12px;color:var(--tm)"><span><strong style="color:var(--bl)">'+ft.prot+'g</strong> eiwit</span><span><strong>'+ft.carbs+'g</strong> kh</span><span><strong>'+ft.fat+'g</strong> vet</span></div></div>':'')+
+  '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;font-weight:700">📝 Dagtotalen</span><span style="font-size:10px;color:var(--tm)">vanuit Virtuafood</span></div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="fq_cal" value="'+(dd.meals?.totaal?.cal||'')+'" inputmode="numeric" placeholder="1652" style="font-size:20px;font-weight:700;padding:12px;text-align:center"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="fq_prot" value="'+(dd.meals?.totaal?.prot||'')+'" inputmode="numeric" placeholder="115" style="font-size:20px;font-weight:700;padding:12px;text-align:center"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="fq_carbs" value="'+(dd.meals?.totaal?.carbs||'')+'" inputmode="numeric" placeholder="180" style="font-size:20px;font-weight:700;padding:12px;text-align:center"></div><div class="fld"><label>Vet (g)</label><input type="number" id="fq_fat" value="'+(dd.meals?.totaal?.fat||'')+'" inputmode="numeric" placeholder="47" style="font-size:20px;font-weight:700;padding:12px;text-align:center"></div></div><button class="btn" onclick="saveQuickLog()" style="font-size:14px;padding:12px">Opslaan 🍽️</button></div>'}
 
 async function saveQuickLog(){const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].meals)E[dk].meals={};
   const c=parseFloat(document.getElementById('fq_cal')?.value)||0;
@@ -332,12 +328,7 @@ function closeP(){document.getElementById('pan').classList.remove('open');docume
 // Render
 function render(){rDateNav();const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rCharts();rCorrelations();rBio()}else if(id==='tabRapport'){rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm()}
 
-function rSyncBar(){const el=document.getElementById('syncBar');if(!el||!S.sync_key)return void(el&&(el.innerHTML=''));
-  // Find latest sync time
-  const dates=Object.keys(E).filter(d=>E[d]?._synced_food);const latest=dates.length?Math.max(...dates.map(d=>E[d]._synced_food._ts||0)):0;
-  const ago=latest?Math.round((Date.now()-latest)/60000):0;const agoTxt=latest?(ago<1?'zojuist':ago<60?ago+'m geleden':Math.round(ago/60)+'u geleden'):'nooit';
-  el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><button onclick="manualSync()" style="font-size:11px;color:var(--bl);background:none;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;cursor:pointer;font-family:inherit;font-weight:600">🔄 Sync</button><span style="font-size:10px;color:var(--tm)">Laatste sync: '+agoTxt+'</span></div>'}
-function rHome(){rDateNav();rSetupBnr();rSyncBar();rStreak();rQuote();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rFaseMini();rWarnings();rRecomp();rCats();rWeekGoalCard();rHabitCard();rBadgeCard();rWJD();rConclusion()}
+function rHome(){rDateNav();rSetupBnr();rStreak();rQuote();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rFaseMini();rWarnings();rRecomp();rCats();rWeekGoalCard();rHabitCard();rBadgeCard();rWJD();rConclusion()}
 function rSetupBnr(){document.getElementById('setupBnr').innerHTML=!S.profile?'<div class="card tap glow" onclick="goTab(\'Set\')" style="text-align:center"><strong style="font-size:14px">⚡ Vul je profiel in om te beginnen</strong></div>':''}
 
 // === QUOTES ===
