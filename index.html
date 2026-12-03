@@ -183,7 +183,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="dnav"><button onclick="navDay(-1)">‹</button><div class="dtext" id="dateNav" onclick="goToday()"></div><button onclick="navDay(1)" id="navFwd">›</button></div></div>
 <div class="cnt">
 <!-- Home -->
-<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="streakBar"></div><div id="quoteCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
+<div class="tv on" id="tabHome"><div id="setupBnr"></div><div id="syncBar"></div><div id="streakBar"></div><div id="quoteCard"></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
 <div class="crow"><div class="card" id="herstelMini"></div><div class="card" id="sleepMini"></div><div class="card" id="faseMini"></div></div>
 <div id="warningsCard"></div><div id="recompCard"></div>
 <div class="cats" id="catCards"></div>
@@ -246,7 +246,12 @@ function bmr(w,h,a,g){return g==='m'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161}
 function latestW(){const ds=Object.keys(E).sort().reverse();for(const d of ds)if(E[d]?.health?.weight)return E[d].health.weight;return null}
 function calcG(pro,dt){const cw=latestW()||pro.weight;const b=bmr(cw,pro.height,pro.age,pro.gender);const base=Math.round(b*(pro.activity||1.2));const ex=spEx(dt||'geen'),tdee=base+ex;const dp={rustig:.15,normaal:.20,snel:.25}[pro.tempo||'normaal']||.20;let cal=tdee;if(pro.goalWeight&&cw){if(pro.goalWeight<cw)cal=Math.round(tdee*(1-dp));else if(pro.goalWeight>cw)cal=Math.round(tdee*1.1)}return{bmr:Math.round(b),tdee,cal,prot:Math.round(cw*1.8),water:Math.round(cw*.033*10)/10,sleep:7.5,dp,ex,cw}}
 function getGoals(){const g={};const dt=E[selD]?.dayPlan||'geen';if(S.profile){const a=calcG(S.profile,dt);g.cal=a.cal;g.prot=a.prot;g.water=a.water;g.sleep=a.sleep;g._a=a}if(S.goalCal)g.cal=S.goalCal;if(S.goalProt)g.prot=S.goalProt;if(S.goalWater)g.water=S.goalWater;if(S.goalSleep)g.sleep=S.goalSleep;return g}
-function foodTotals(dk){const dd=E[dk];if(!dd?.meals)return{cal:0,prot:0,carbs:0,fat:0};let c=0,p=0,k=0,f=0;MEALS.forEach(m=>{const ml=dd.meals[m];if(!ml)return;c+=ml.cal||0;p+=ml.prot||0;k+=ml.carbs||0;f+=ml.fat||0});return{cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f)}}
+function foodTotals(dk){const dd=E[dk];if(!dd)return{cal:0,prot:0,carbs:0,fat:0};
+  // Manual meals first
+  let c=0,p=0,k=0,f=0;if(dd.meals){MEALS.forEach(m=>{const ml=dd.meals[m];if(!ml)return;c+=ml.cal||0;p+=ml.prot||0;k+=ml.carbs||0;f+=ml.fat||0})}
+  // Fall back to synced data if no manual entry
+  if(!c&&!p&&dd._synced_food){const s=dd._synced_food;c=s.kcal||0;p=s.prot||0;k=s.carbs||0;f=s.fat||0}
+  return{cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f)}}
 function haptic(){try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
 
 // Date nav
@@ -327,7 +332,12 @@ function closeP(){document.getElementById('pan').classList.remove('open');docume
 // Render
 function render(){rDateNav();const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rCharts();rCorrelations();rBio()}else if(id==='tabRapport'){rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm()}
 
-function rHome(){rDateNav();rSetupBnr();rStreak();rQuote();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rFaseMini();rWarnings();rRecomp();rCats();rWeekGoalCard();rHabitCard();rBadgeCard();rWJD();rConclusion()}
+function rSyncBar(){const el=document.getElementById('syncBar');if(!el||!S.sync_key)return void(el&&(el.innerHTML=''));
+  // Find latest sync time
+  const dates=Object.keys(E).filter(d=>E[d]?._synced_food);const latest=dates.length?Math.max(...dates.map(d=>E[d]._synced_food._ts||0)):0;
+  const ago=latest?Math.round((Date.now()-latest)/60000):0;const agoTxt=latest?(ago<1?'zojuist':ago<60?ago+'m geleden':Math.round(ago/60)+'u geleden'):'nooit';
+  el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><button onclick="manualSync()" style="font-size:11px;color:var(--bl);background:none;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;cursor:pointer;font-family:inherit;font-weight:600">🔄 Sync</button><span style="font-size:10px;color:var(--tm)">Laatste sync: '+agoTxt+'</span></div>'}
+function rHome(){rDateNav();rSetupBnr();rSyncBar();rStreak();rQuote();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelMini();rFaseMini();rWarnings();rRecomp();rCats();rWeekGoalCard();rHabitCard();rBadgeCard();rWJD();rConclusion()}
 function rSetupBnr(){document.getElementById('setupBnr').innerHTML=!S.profile?'<div class="card tap glow" onclick="goTab(\'Set\')" style="text-align:center"><strong style="font-size:14px">⚡ Vul je profiel in om te beginnen</strong></div>':''}
 
 // === QUOTES ===
@@ -546,7 +556,15 @@ function savePro(){const p={age:nv('sAge'),gender:v('sGen'),height:nv('sHgt'),we
 function saveBA(){S.bioAge=nv('sBA');S.realAge=nv('sRA');S.bioKracht=nv('sBK');S.bioFlex=nv('sBF');S.bioMeta=nv('sBM');S.bioCardio=nv('sBC');saveS();render();toast('BioAge opgeslagen ✓')}
 function saveSup(){const t=document.getElementById('sSup')?.value?.trim();S.supplements=t?t.split('\n').map(s=>s.trim()).filter(Boolean):null;saveS();toast('Supplementen opgeslagen ✓')}
 function saveSyncKey(){const k=document.getElementById('sSyncKey')?.value?.trim();if(!k){toast('Vul een sync key in','⚠️');return}S.sync_key=k;saveS();render();toast('Sync key opgeslagen 🔑')}
-async function manualSync(){toast('Data ophalen...','🔄');await loadSyncData();render();toast('Data opgehaald ✓','🔄')}
+async function manualSync(){toast('Data ophalen...','🔄');
+  try{const{data:rows}=await sb.from('health_sync').select('date_key,data').eq('user_id',U.id);
+    if(!rows||!rows.length){toast('Geen sync data gevonden','⚠️');return}
+    rows.forEach(r=>{if(!E[r.date_key])E[r.date_key]={};
+      const d=r.data;if(d.kcal||d.prot)E[r.date_key]._synced_food={kcal:d.kcal||0,prot:d.prot||0,carbs:d.carbs||0,fat:d.fat||0,_ts:Date.now()};
+      if(d.weight){if(!E[r.date_key].health)E[r.date_key].health={};if(!E[r.date_key].health.weight)E[r.date_key].health.weight=d.weight}
+      if(d.steps){if(!E[r.date_key].sport)E[r.date_key].sport={};if(!E[r.date_key].sport.steps)E[r.date_key].sport.steps=Math.round(d.steps)}
+    });saveCache();render();toast(rows.length+' dag(en) opgehaald ✓','🔄')
+  }catch(e){toast('Fout bij ophalen: '+e.message,'⚠️')}}
 function saveWG(){S.weekGoals={kracht:nv('wgK')||3,cardio:nv('wgC')||4,stappen:nv('wgSt')||50000,slaap:nv('wgSl')||7};saveS();render();toast('Weekdoelen opgeslagen ✓')}
 function upPhotos(inp){if(!inp.files.length)return;if(!S.photos)S.photos=[];Array.from(inp.files).slice(0,5).forEach(f=>{const r=new FileReader();r.onload=function(e){S.photos.push({data:e.target.result,date:tdy(),ts:Date.now()});if(S.photos.length>50)S.photos=S.photos.slice(-50);saveS();loadPhotos()};r.readAsDataURL(f)})}
 function loadPhotos(){const el=document.getElementById('photoGal');if(!el)return;el.innerHTML=S.photos?.length?'<div class="photos">'+S.photos.slice().reverse().slice(0,20).map(p=>'<img src="'+p.data+'" title="'+p.date+'">').join('')+'</div>':'<div style="font-size:12px;color:var(--tm)">Nog geen foto\'s</div>'}
