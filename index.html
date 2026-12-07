@@ -100,8 +100,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cinfo{flex:1;min-width:0}.cinfo .cn{font-weight:700;font-size:13px}.cinfo .cs{font-size:11px;color:var(--tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cinfo .cts{font-size:9px;color:var(--tm);margin-top:1px}
 .cat-grid{display:grid;gap:6px;margin-bottom:6px}
+.cat-grid .card{min-width:0;overflow:hidden;margin-bottom:0}
 .cat-grid.r2{grid-template-columns:1fr 1fr}
+.cat-grid.r2 .ci{width:26px;height:26px;font-size:13px}
+.cat-grid.r2 .cinfo .cn{font-size:12px}
+.cat-grid.r2 .cinfo .cs{font-size:10px}
+.cat-grid.r2 .cst{font-size:9px;padding:3px 8px}
 .cat-grid.r3{grid-template-columns:1fr 1fr 1fr}
+.cat-grid.r3 .card{text-align:center;padding:8px 4px;flex-direction:column;display:flex;align-items:center;gap:2px}
+.cat-grid.r3 .cc{flex-direction:column;gap:2px}
+.cat-grid.r3 .ci{margin:0 auto 2px}
+.cat-grid.r3 .cinfo{text-align:center}
+.cat-grid.r3 .cst{display:none}
 .cst{font-size:10px;padding:4px 12px;border-radius:20px;font-weight:600;flex-shrink:0}
 .cst.d{background:var(--al);color:var(--ac)}.cst.e{background:var(--sf2);color:var(--tm)}
 /* Sparkline */
@@ -443,9 +453,9 @@ function rCats(){const el=document.getElementById('catCards');if(!el)return;cons
   function catCard(emoji,label,done,sub,onclick){return'<div class="card tap cc" onclick="'+onclick+'"><div class="ci" style="background:var(--sf2)">'+emoji+'</div><div class="cinfo"><div class="cn">'+label+'</div><div class="cs">'+sub+'</div></div><div class="cst '+(done?'d':'e')+'">'+(done?'✓':'→')+'</div></div>'}
   const row1=catCard('🏋️','Sport',spDone,spDone?spParts.join(' · '):'Invullen'+sportSuggest,"goTab('Health')")+
     catCard('🍽️','Eten',hasMeals,hasMeals?ft.cal+'kcal · '+ft.prot+'g':'Invullen',"tab('Food',document.querySelectorAll('.ni')[1])");
-  const row2=catCard('💚','Gezondheid',hDone,hDone?[dd.health.weight&&dd.health.weight+'kg',dd.health.mBuik&&'buik:'+dd.health.mBuik].filter(Boolean).join(' · ')||'✓':'Invullen',"tab('Health',document.querySelectorAll('.ni')[2])")+
-    catCard('😴','Slaap',slDone,slDone?(dd.sleep.hours||'?')+'u · '+(dd.sleep.quality||'?')+'/5':'Invullen',"tab('Mental',document.querySelectorAll('.ni')[3])")+
-    catCard('🧠','Mentaal',mFilled>0,mFilled?mFilled+'/3':'Invullen',"tab('Mental',document.querySelectorAll('.ni')[3])");
+  const row2=catCard('💚','Gezondheid',hDone,hDone?(dd.health.weight?dd.health.weight+'kg':'✓'):'—',"tab('Health',document.querySelectorAll('.ni')[2])")+
+    catCard('😴','Slaap',slDone,slDone?(dd.sleep.hours||'?')+'u':'—',"tab('Mental',document.querySelectorAll('.ni')[3])")+
+    catCard('🧠','Mentaal',mFilled>0,mFilled?mFilled+'/3':'—',"tab('Mental',document.querySelectorAll('.ni')[3])");
   el.innerHTML='<div class="cat-grid r2">'+row1+'</div><div class="cat-grid r3">'+row2+'</div>'}
 
 // (fase tracker now in compact row via rFaseMini)
