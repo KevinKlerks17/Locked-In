@@ -272,8 +272,7 @@ function foodTotals(dk){const dd=E[dk];if(!dd)return{cal:0,prot:0,carbs:0,fat:0}
   if(dd.meals){const t=dd.meals.totaal;if(t){c=t.cal||0;p=t.prot||0;k=t.carbs||0;f=t.fat||0}
     MEALS.forEach(m=>{const ml=dd.meals[m];if(!ml)return;c+=ml.cal||0;p+=ml.prot||0;k+=ml.carbs||0;f+=ml.fat||0})}
   if(!c&&!p&&dd._synced_food){const s=dd._synced_food;c=s.kcal||0;p=s.prot||0;k=s.carbs||0;f=s.fat||0}
-  // Eiwit limonade: 20g eiwit per serving
-  if(dd.drinks?.eiwit)p+=(dd.drinks.eiwit)*20;
+  // Eiwit limonade: niet auto-optellen, zit al in voedingsapp
   return{cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f)}}
 function haptic(){try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
 
