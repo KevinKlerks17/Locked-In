@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Locked In"><meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-<title>Locked In 🔒 v8.8</title>
+<title>Locked In 🔒 v8.9</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.12/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
@@ -275,7 +275,7 @@ function addXP(amount,reason,silent){if(!S.profile)return 0;const today=tdy();if
 function updateCombo(){const yd=new Date();yd.setDate(yd.getDate()-1);const yk=yd.getFullYear()+'-'+P(yd.getMonth()+1)+'-'+P(yd.getDate());if(S._comboLastDate===yk)return;const ms=calcDailyMicro(yk);if(ms>=6){S._comboCount=(S._comboCount||0)+1;S._comboLastDate=yk}else if(S._comboLastDate){const last=new Date(S._comboLastDate+'T12:00:00');const diff=Math.floor((yd.getTime()-last.getTime())/(864e5));if(diff>1||ms<6)S._comboCount=0}saveCache()}
 function rLevelBadge(){const el=document.getElementById('levelBadge');if(!el)return;const lvl=getLevel(S.xp||0);el.innerHTML='<span onclick="toggleLevelDetail()" style="cursor:pointer;font-size:10px;padding:2px 8px;border-radius:10px;background:var(--al);border:1px solid var(--bd);font-weight:700;color:var(--ac)">Lvl '+lvl.level+' '+lvl.emoji+'</span>'}
 function toggleLevelDetail(){let el=document.getElementById('levelDetailPop');if(el){el.remove();return}const lvl=getLevel(S.xp||0);const combo=getComboMultiplier();el=document.createElement('div');el.id='levelDetailPop';Object.assign(el.style,{position:'fixed',top:'calc(60px + env(safe-area-inset-top, 0px))',right:'16px',background:'var(--sf)',border:'1px solid var(--bd)',borderRadius:'16px',padding:'14px 16px',boxShadow:'0 4px 24px rgba(0,0,0,.12)',zIndex:'100',width:'220px',fontSize:'12px',fontFamily:'Inter,sans-serif',color:'var(--tx)'});el.innerHTML='<div style="font-weight:700;margin-bottom:8px">'+lvl.emoji+' '+lvl.title+' — Level '+lvl.level+'</div><div style="font-size:11px;color:var(--tm);margin-bottom:4px">'+lvl.xp+' / '+lvl.xpForNext+' XP</div><div class="gtr" style="margin-bottom:8px"><div class="gf" style="width:'+lvl.pct+'%;background:var(--ac)"></div></div>'+(combo>1?'<div style="font-size:11px;color:var(--or);font-weight:600">🔥 '+(S._comboCount||0)+'-day combo ('+combo+'x XP)</div>':'')+'<div style="font-size:10px;color:var(--tm);margin-top:6px">Vandaag: '+Object.keys(S._xpToday||{}).length+' acties</div>';document.body.appendChild(el);setTimeout(()=>{document.addEventListener('click',function rem(e){if(!el.contains(e.target)){el.remove();document.removeEventListener('click',rem)}})},10)}
-function getDailyChallenge(dk){dk=dk||selD;if(E[dk]?.dailyChallenge)return E[dk].dailyChallenge;const recent=[];for(let i=1;i<=3;i++){const d=new Date(dk+'T12:00:00');d.setDate(d.getDate()-i);const rk=d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());if(E[rk]?.dailyChallenge?.id)recent.push(E[rk].dailyChallenge.id)}const avail=DAILY_CHALLENGES.filter(c=>!recent.includes(c.id));const seed=dk.split('-').join('');const idx=parseInt(seed)%avail.length;return{id:avail[idx].id,completed:false}}
+function getDailyChallenge(dk){dk=dk||selD;if(E[dk]?.dailyChallenge)return E[dk].dailyChallenge;if(dk!==tdy())return null;const recent=[];for(let i=1;i<=3;i++){const d=new Date(dk+'T12:00:00');d.setDate(d.getDate()-i);const rk=d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());if(E[rk]?.dailyChallenge?.id)recent.push(E[rk].dailyChallenge.id)}const avail=DAILY_CHALLENGES.filter(c=>!recent.includes(c.id));const seed=dk.split('-').join('');const idx=parseInt(seed)%avail.length;const dc={id:avail[idx].id,completed:false};if(!E[dk])E[dk]={};E[dk].dailyChallenge=dc;saveRaw(dk);return dc}
 function checkRecord(key,val,label,higherIsBetter){if(!val)return;if(!S._records)S._records={};const cur=S._records[key];const isNew=!cur||(higherIsBetter?val>cur.val:val<cur.val);if(isNew){const wasFirst=!cur;S._records[key]={val,date:tdy()};if(!wasFirst)toast('🏆 Nieuw record! '+label+': '+val)}}
 
 function tdy(){const d=new Date();return d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate())}
@@ -524,17 +524,24 @@ function checkWeekGoals(){const wg=getWeekGoals();const dates=wkDates();let krac
   dates.forEach(d=>{const dd=E[d];if(!dd)return;const sp=dd.sport||{};krachtMin+=sp.krachtMin||0;cardioMin+=sp.cardioMin||0;if(sp.steps)totalSteps+=sp.steps;if(dd.sleep?.hours){totalSleep+=dd.sleep.hours;sleepDays++}const ft=foodTotals(d);if(ft.cal)wkCals.push(ft.cal)});
   const avgSleep=sleepDays?totalSleep/sleepDays:0;const avgCal=wkCals.length?Math.round(wkCals.reduce((a,b)=>a+b,0)/wkCals.length):0;const g=getGoals();
   return{kracht:{cur:krachtMin,goal:wg.krachtMin||135},cardio:{cur:cardioMin,goal:wg.cardioMin||120},stappen:{cur:totalSteps,goal:wg.stappen},slaap:{cur:Math.round(avgSleep*10)/10,goal:wg.slaap},kcal:{cur:avgCal,goal:g.cal||0}}}
-function rWeekGoalCard(){const el=document.getElementById('weekGoalCard');if(!el)return;const wg=checkWeekGoals();
+function getWeekKey(ds){const d=new Date(ds+'T12:00:00');const thu=new Date(d);thu.setDate(d.getDate()-((d.getDay()+6)%7)+3);const yr=thu.getFullYear();const jan1=new Date(yr,0,1);const wk=Math.ceil(((thu-jan1)/86400000+1)/7);return{key:yr+'-W'+P(wk),num:wk}}
+function rWeekGoalCard(){const el=document.getElementById('weekGoalCard');if(!el)return;
+  const currentWk=getWeekKey(tdy());const selWk=getWeekKey(selD);const isPastWeek=selWk.key!==currentWk.key;
+  // For current week: live data. For past week: use snapshot if available
+  let wg;
+  if(isPastWeek&&S._weekGoalSnapshots?.[selWk.key]){wg=S._weekGoalSnapshots[selWk.key]}else{wg=checkWeekGoals()}
+  // Save snapshot for current week
+  if(!isPastWeek){if(!S._weekGoalSnapshots)S._weekGoalSnapshots={};S._weekGoalSnapshots[currentWk.key]=wg;saveCache()}
   function wgRow(icon,label,cur,goal,unit,lower){const ok=lower?cur<=goal*1.05:cur>=goal;const pct=goal?Math.min(100,Math.round(cur/(goal||1)*100)):0;const curS=unit==='k'?Math.round(cur/1000)+'k':cur+unit;const goalS=unit==='k'?Math.round(goal/1000)+'k':goal+unit;const barCol=ok?'var(--ac)':(lower&&cur>goal*1.05?'var(--dn)':'var(--bl)');return'<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px"><span>'+icon+' '+label+'</span><span style="font-weight:700;color:'+(ok?'var(--ac)':'var(--tm)')+'">'+curS+' / '+goalS+(ok?' ✅':'')+'</span></div><div class="gtr"><div class="gf" style="width:'+pct+'%;background:'+barCol+'"></div></div></div>'}
-  el.innerHTML='<div class="card" style="padding:14px 16px"><div style="font-size:12px;font-weight:700;margin-bottom:10px">🎯 Weekdoelen</div>'+
+  el.innerHTML='<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:12px;font-weight:700">🎯 Weekdoelen</span><span style="font-size:10px;color:var(--tm);font-weight:600">Week '+selWk.num+(isPastWeek?' (afgesloten)':'')+'</span></div>'+
     wgRow('🏋️','Kracht',wg.kracht.cur,wg.kracht.goal,' min',false)+
     wgRow('🏃','Cardio',wg.cardio.cur,wg.cardio.goal,' min',false)+
     wgRow('👟','Stappen',wg.stappen.cur,wg.stappen.goal,'k',false)+
     wgRow('😴','Slaap gem.',wg.slaap.cur,wg.slaap.goal,'u',false)+
-    (wg.kcal.goal?wgRow('🔥','Kcal gem.',wg.kcal.cur,wg.kcal.goal,'',true):'');
-  // PT-adjusted suggestions
+    (wg.kcal?.goal?wgRow('🔥','Kcal gem.',wg.kcal.cur,wg.kcal.goal,'',true):'');
+  // PT-adjusted suggestions (only for current week)
   let suggest='';
-  if(S._weekGoalHistory?.length>=2){const h=S._weekGoalHistory;const last2=h.slice(-2);
+  if(!isPastWeek&&S._weekGoalHistory?.length>=2){const h=S._weekGoalHistory;const last2=h.slice(-2);
     ['kracht','cardio'].forEach(k=>{const hit=last2.every(w=>w[k]?.cur>=w[k]?.goal);const miss=last2.every(w=>w[k]?.cur<w[k]?.goal*.6);const curGoal=k==='kracht'?(S.weekGoals?.krachtMin||135):(S.weekGoals?.cardioMin||120);
       if(hit)suggest+='<div style="font-size:10px;color:var(--ac);margin-top:4px">💡 '+k+': 2 weken gehaald! <button onclick="adjustWG(\''+k+'\',1)" style="font-size:9px;padding:2px 8px;border-radius:6px;border:1px solid var(--ac);background:var(--al);color:var(--ac);cursor:pointer;font-family:inherit;font-weight:600">Verhoog naar '+(curGoal+15)+' min</button></div>';
       if(miss)suggest+='<div style="font-size:10px;color:var(--or);margin-top:4px">💡 '+k+': 2 weken niet gehaald. <button onclick="adjustWG(\''+k+'\',-1)" style="font-size:9px;padding:2px 8px;border-radius:6px;border:1px solid var(--or);background:var(--ol);color:var(--or);cursor:pointer;font-family:inherit;font-weight:600">Verlaag naar '+(curGoal-15)+' min</button></div>'})}
@@ -577,8 +584,11 @@ function checkPB(){const pbs=[];const streak=calcStreak();const allStreaks=(S._p
   return pbs}
 
 // Conclusion + kleine wins + energie-advies
+function getMissingCategories(dd){const m=[];if(!dd.health)m.push('Gezondheid');if(!dd.meals||!Object.keys(dd.meals).length)m.push('Voeding');if(!Object.keys(dd.drinks||{}).length)m.push('Drinken');if(!dd.sport)m.push('Sport');if(!dd.sleep)m.push('Slaap');if(!dd.mental&&!getMental(selD))m.push('Mentaal');return m}
 function rConclusion(){const el=document.getElementById('conclusionCard');if(!el)return;const dd=E[selD]||{};let filled=0;if(dd.health)filled++;if(dd.meals&&Object.keys(dd.meals).length)filled++;if(Object.keys(dd.drinks||{}).length)filled++;if(dd.sport)filled++;if(dd.sleep)filled++;if(dd.mental||getMental(selD))filled++;
-  if(filled<3){el.innerHTML='';return}
+  if(filled<2){el.innerHTML='';return}
+  const isToday=selD===tdy();
+  if(isToday&&filled<5){const miss=getMissingCategories(dd);el.innerHTML='<div class="card concl" style="text-align:center;padding:14px"><div style="font-size:11px;color:var(--tm);margin-bottom:4px">'+filled+'/6 categorieën ingevuld</div><div style="font-size:13px;font-weight:600">📋 Log verder om je dagscore te zien</div><div style="font-size:11px;color:var(--tm);margin-top:4px">Nog: '+miss.join(' · ')+'</div></div>';return}
   const g=getGoals();const ft=foodTotals(selD);const pts=[];let score=0;if(ft.cal&&g.cal){const r=ft.cal/g.cal;if(r>=.9&&r<=1.05){pts.push('✅ Kcal op doel');score+=2}else if(r<.9){pts.push('⚠️ Te weinig gegeten');// Contextual tip
     pts.push('  → Eiwitten zijn cruciaal bij een tekort — focus daarop')}else{pts.push('⚠️ Boven kcal doel')}}if(ft.prot&&g.prot){if(ft.prot>=g.prot*.9){pts.push('✅ Eiwit gehaald');score+=2}else{pts.push('❌ Eiwit te laag');pts.push('  → Probeer kip, kwark of whey toe te voegen')}}if(dd.sleep?.hours){if(dd.sleep.hours>=7){pts.push('✅ Goed geslapen');score+=2}else{pts.push('⚠️ Te weinig slaap');pts.push('  → Slaap is je #1 hersteltool — prioriteer dit')}}if(dd.sport?.steps>=8000){pts.push('✅ Actieve dag');score+=1}if(dd.sport?.krachtMin>0||dd.sport?.cardioMin>0){pts.push('✅ Getraind');score+=2}
   // Kleine wins
@@ -675,7 +685,7 @@ function rSetForm(){const el=document.getElementById('settingsForm');if(!el)retu
   setSection('🎯 Weekdoelen','wgoals','<div class="fr"><div class="fld"><label>Kracht (min/wk)</label><input type="number" id="wgK" value="'+(S.weekGoals?.krachtMin||135)+'"></div><div class="fld"><label>Cardio (min/wk)</label><input type="number" id="wgC" value="'+(S.weekGoals?.cardioMin||120)+'"></div></div><div class="fr"><div class="fld"><label>Stappen (wk totaal)</label><input type="number" id="wgSt" value="'+(S.weekGoals?.stappen||70000)+'"></div><div class="fld"><label>Gem. slaap (u)</label><input type="number" id="wgSl" step="0.5" value="'+(S.weekGoals?.slaap||7)+'"></div></div><button class="btn" onclick="saveWG()">Weekdoelen opslaan</button>',false)+
   setSection('📐 Meetdagen','mdays','<div style="font-size:11px;color:var(--tm);margin-bottom:8px">Op deze dagen verschijnt een herinnering om maten in te vullen.</div><div class="md-tog" id="mdTog">'+['zo','ma','di','wo','do','vr','za'].map((d,i)=>'<button type="button" class="'+((S.meetDagen||[3,6]).includes(i)?'on':'')+'" onclick="this.classList.toggle(\'on\')">'+d+'</button>').join('')+'</div><button class="btn" onclick="saveMD()" style="margin-top:8px;font-size:13px;padding:8px">Meetdagen opslaan</button>',false)+
   setSection('🔄 Apple Health Sync','sync','<div style="font-size:11px;color:var(--tm);margin-bottom:8px">Stel een sync key in om data te syncen vanuit Apple Health.</div><div class="fld"><label>Sync Key</label><input type="text" id="sSyncKey" value="'+(S.sync_key||'')+'" placeholder="bijv. mijn-sync-2024"></div><button class="btn" onclick="saveSyncKey()" style="margin-bottom:8px">Sync Key opslaan 🔑</button>'+(S.sync_key?'<div class="info">✅ Sync key actief.</div><button class="btn" onclick="manualSync()" style="background:linear-gradient(135deg,var(--bl),var(--pr));margin-top:6px">🔄 Haal data op</button>':''),false)+
-  '<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:20px">Locked In v8.7 🔒</div>'}
+  '<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:20px">Locked In v8.9 🔒</div>'}
 
 function nv(id){const x=document.getElementById(id)?.value?.trim();return x?parseFloat(x):null}
 function v(id){return document.getElementById(id)?.value?.trim()||''}
@@ -902,6 +912,7 @@ function rHist(){const el=document.getElementById('histList');if(!el)return;cons
   if((hFilt==='all'||hFilt==='sleep')&&dd.sleep){h+=hItem(date,'sleep','😴','Slaap',(dd.sleep.hours||'?')+'u · kwaliteit:'+(dd.sleep.quality||'?')+'/5','sleep')}
   if((hFilt==='all'||hFilt==='mental')){const mt=dd.mental||getMental(date);if(mt)h+=hItem(date,'mental','🧠','Mentaal','stemming:'+mt.mood+'/5 energie:'+mt.energy+'/5','mental')}
   if((hFilt==='all'||hFilt==='supplements')&&dd.health?.supplements?.length){h+=hItem(date,'supplements','💊','Supplementen',dd.health.supplements.join(', '),'supplements')}
+  if(hFilt==='all'&&dd.dailyChallenge){const dc=dd.dailyChallenge;const chal=DAILY_CHALLENGES.find(c=>c.id===dc.id);if(chal)h+=hItem(date,'challenge','⚡','Uitdaging',(dc.completed?'✅ ':'❌ ')+chal.text,'dailyChallenge')}
 });el.innerHTML=h||'<div class="empty"><div class="ej">🔍</div><p>Geen resultaten.</p></div>'}
 
 // === COMEBACK CARD ===
