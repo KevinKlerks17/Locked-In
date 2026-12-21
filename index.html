@@ -1098,13 +1098,12 @@ async function searchProducts(query){
   if(!query||query.length<2)return[];
   const{data}=await sb.from('products').select('*')
     .or('name.ilike.%'+query+'%,ean.eq.'+query)
-    .eq('user_id',U.id)
     .order('use_count',{ascending:false})
-    .limit(10);
+    .limit(15);
   return data||[];
 }
 async function getProductByEAN(ean){
-  const{data}=await sb.from('products').select('*').eq('ean',ean).eq('user_id',U.id).limit(1);
+  const{data}=await sb.from('products').select('*').eq('ean',ean).limit(1);
   return data?.[0]||null;
 }
 async function addMealItem(dateKey,mealGroup,product,portionG){
@@ -1162,7 +1161,7 @@ async function rFoodTest(){const el=document.getElementById('foodTestContent');i
     h+='<button onclick="setAddGroup(\''+grp.key+'\')" style="font-size:11px;color:var(--ac);background:none;border:none;cursor:pointer;padding:4px 0;font-family:inherit;font-weight:600">+ Toevoegen</button></div>';
   });
   // Product count
-  const{count}=await sb.from('products').select('*',{count:'exact',head:true}).eq('user_id',U.id);
+  const{count}=await sb.from('products').select('*',{count:'exact',head:true});
   h+='<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:10px">📦 '+(count||0)+' producten in je database</div>';
   h+='<button class="btn" onclick="openNewProduct()" style="margin-top:8px;background:linear-gradient(135deg,var(--bl),var(--pr))">📦 Nieuw product toevoegen</button>';
   el.innerHTML=h;
