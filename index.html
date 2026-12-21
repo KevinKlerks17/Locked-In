@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Locked In"><meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-<title>Locked In 🔒 v8.10</title>
+<title>Locked In 🔒 v8.11</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.12/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
@@ -687,7 +687,7 @@ function rSetForm(){const el=document.getElementById('settingsForm');if(!el)retu
   setSection('🎯 Weekdoelen','wgoals','<div class="fr"><div class="fld"><label>Kracht (min/wk)</label><input type="number" id="wgK" value="'+(S.weekGoals?.krachtMin||135)+'"></div><div class="fld"><label>Cardio (min/wk)</label><input type="number" id="wgC" value="'+(S.weekGoals?.cardioMin||120)+'"></div></div><div class="fr"><div class="fld"><label>Stappen (wk totaal)</label><input type="number" id="wgSt" value="'+(S.weekGoals?.stappen||70000)+'"></div><div class="fld"><label>Gem. slaap (u)</label><input type="number" id="wgSl" step="0.5" value="'+(S.weekGoals?.slaap||7)+'"></div></div><button class="btn" onclick="saveWG()">Weekdoelen opslaan</button>',false)+
   setSection('📐 Meetdagen','mdays','<div style="font-size:11px;color:var(--tm);margin-bottom:8px">Op deze dagen verschijnt een herinnering om maten in te vullen.</div><div class="md-tog" id="mdTog">'+['zo','ma','di','wo','do','vr','za'].map((d,i)=>'<button type="button" class="'+((S.meetDagen||[3,6]).includes(i)?'on':'')+'" onclick="this.classList.toggle(\'on\')">'+d+'</button>').join('')+'</div><button class="btn" onclick="saveMD()" style="margin-top:8px;font-size:13px;padding:8px">Meetdagen opslaan</button>',false)+
   setSection('🔄 Apple Health Sync','sync','<div style="font-size:11px;color:var(--tm);margin-bottom:8px">Stel een sync key in om data te syncen vanuit Apple Health.</div><div class="fld"><label>Sync Key</label><input type="text" id="sSyncKey" value="'+(S.sync_key||'')+'" placeholder="bijv. mijn-sync-2024"></div><button class="btn" onclick="saveSyncKey()" style="margin-bottom:8px">Sync Key opslaan 🔑</button>'+(S.sync_key?'<div class="info">✅ Sync key actief.</div><button class="btn" onclick="manualSync()" style="background:linear-gradient(135deg,var(--bl),var(--pr));margin-top:6px">🔄 Haal data op</button>':''),false)+
-  '<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:20px">Locked In v8.10 🔒</div>'}
+  '<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:20px">Locked In v8.11 🔒</div>'}
 
 function nv(id){const x=document.getElementById(id)?.value?.trim();return x?parseFloat(x):null}
 function v(id){return document.getElementById(id)?.value?.trim()||''}
@@ -1090,27 +1090,172 @@ function rRecordsBoard(){const el=document.getElementById('recordsBoard');if(!el
 // Override getGoals for refeed + reverse diet
 const _origGG=getGoals;getGoals=function(){const g=_origGG();if(S._lastRefeed===selD&&g._a){g.cal=g._a.base;g._isRefeed=true}if(S._reverseCal&&S._reverseWeek)g.cal=S._reverseCal;return g}
 
-// === FOOD TEST (EAN Scanner + Personal DB) ===
-let addFoodGroup=null,scanStream=null;
-function rFoodTest(){const el=document.getElementById('foodTestContent');if(!el)return;const db=S.foodDB||[];const tm=E[selD]?.testMeals||{};const groups=['Ontbijt','Tussendoor','Lunch','Tussendoor2','Avondeten','Snack'];const groupLabels=['🌅 Ontbijt','🍎 Tussendoortje','☀️ Lunch','🍎 Tussendoortje','🌙 Avondeten','🍿 Snack'];let tc=0,tp=0,tk=0,tf=0;groups.forEach(gr=>{(tm[gr]||[]).forEach(it=>{tc+=it.cal||0;tp+=it.prot||0;tk+=it.carbs||0;tf+=it.fat||0})});const gl=getGoals();let h='<div class="card" style="text-align:center;padding:14px"><div style="font-size:28px;font-weight:800;color:'+(gl.cal&&tc<=gl.cal*1.05?'var(--ac)':'var(--dn)')+'">'+tc+' <span style="font-size:14px;font-weight:500;color:var(--tm)">'+(gl.cal?'/ '+gl.cal+' kcal':'kcal')+'</span></div>'+(gl.cal?'<div class="gtr" style="margin-top:8px"><div class="gf" style="width:'+Math.min(100,Math.round(tc/(gl.cal||1)*100))+'%;background:'+(tc<=gl.cal*1.05?'var(--ac)':'var(--dn)')+'"></div></div>':'')+'<div style="display:flex;justify-content:center;gap:16px;margin-top:8px;font-size:12px;color:var(--tm)"><span><strong style="color:var(--bl)">'+tp+'g</strong> eiwit</span><span><strong>'+tk+'g</strong> kh</span><span><strong>'+tf+'g</strong> vet</span></div></div>';
-h+='<div class="card" style="padding:12px"><div style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="foodSearch" placeholder="Zoek product of EAN..." style="flex:1;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;font-size:14px;background:var(--bg);color:var(--tx);font-family:inherit" oninput="searchFood(this.value)"><button onclick="startScan()" style="padding:8px 14px;border:none;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer;font-size:14px">📷</button></div><div id="scanPreview" style="display:none;margin-bottom:8px"><video id="scanVideo" style="width:100%;border-radius:10px" playsinline></video><button onclick="stopScan()" style="margin-top:4px;font-size:11px;color:var(--dn);background:none;border:none;cursor:pointer;font-family:inherit">Stop camera</button></div><div id="searchResults"></div></div>';
-groups.forEach((gr,gi)=>{const items=tm[gr]||[];const gc=items.reduce((a,it)=>a+(it.cal||0),0);const gp=items.reduce((a,it)=>a+(it.prot||0),0);h+='<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:700">'+groupLabels[gi]+'</span><span style="font-size:10px;color:var(--tm)">'+(gc?gc+' kcal · '+gp+'g eiwit':'')+'</span></div>';if(items.length){items.forEach((it,ii)=>{h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--sf2);font-size:11px"><div style="flex:1;min-width:0"><span>'+esc(it.name)+'</span> <span style="color:var(--tm)">'+it.portion+'g</span></div><div style="display:flex;align-items:center;gap:8px"><span>'+it.cal+'kcal</span><button onclick="removeTestItem(\''+gr+'\','+ii+')" style="font-size:9px;color:var(--dn);background:none;border:none;cursor:pointer;padding:2px">✕</button></div></div>'})}h+='<button onclick="openAddFood(\''+gr+'\')" style="font-size:11px;color:var(--ac);background:none;border:none;cursor:pointer;padding:4px 0;font-family:inherit;font-weight:600">+ Toevoegen</button></div>'});
-h+='<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:10px">📦 '+db.length+' producten in je database</div>';
-h+='<button class="btn" onclick="openNewProduct()" style="margin-top:8px;background:linear-gradient(135deg,var(--bl),var(--pr))">📦 Nieuw product toevoegen</button>';
-el.innerHTML=h}
+// === FOOD TEST (Supabase-backed Voedingslogger) ===
+let _addGroup='ontbijt',_selectedProduct=null,_searchTimer=null,scanStream=null;
+
+// Supabase data layer
+async function searchProducts(query){
+  if(!query||query.length<2)return[];
+  const{data}=await sb.from('products').select('*')
+    .or('name.ilike.%'+query+'%,ean.eq.'+query)
+    .eq('user_id',U.id)
+    .order('use_count',{ascending:false})
+    .limit(10);
+  return data||[];
+}
+async function getProductByEAN(ean){
+  const{data}=await sb.from('products').select('*').eq('ean',ean).eq('user_id',U.id).limit(1);
+  return data?.[0]||null;
+}
+async function addMealItem(dateKey,mealGroup,product,portionG){
+  const mult=portionG/100;
+  const item={
+    user_id:U.id,date_key:dateKey,meal_group:mealGroup,
+    product_id:product.id,product_name:product.name,
+    portion_g:Math.round(portionG),
+    cal:Math.round(product.cal_100g*mult),prot:Math.round(product.prot_100g*mult),
+    carbs:Math.round(product.carbs_100g*mult),fat:Math.round(product.fat_100g*mult)
+  };
+  const{error}=await sb.from('meal_items').insert(item);
+  if(error)console.error('addMealItem error:',error);
+  await sb.from('products').update({use_count:(product.use_count||0)+1}).eq('id',product.id);
+}
+async function getMealItems(dateKey){
+  const{data}=await sb.from('meal_items').select('*').eq('user_id',U.id).eq('date_key',dateKey).order('created_at');
+  return data||[];
+}
+async function removeMealItem(itemId){
+  await sb.from('meal_items').delete().eq('id',itemId).eq('user_id',U.id);
+}
+
+// Render
+async function rFoodTest(){const el=document.getElementById('foodTestContent');if(!el)return;
+  el.innerHTML='<div style="text-align:center;padding:20px;color:var(--tm)">Laden...</div>';
+  const items=await getMealItems(selD);
+  const groups=[
+    {key:'ontbijt',label:'🌅 Ontbijt'},{key:'tussendoor1',label:'🍎 Tussendoortje'},
+    {key:'lunch',label:'☀️ Lunch'},{key:'tussendoor2',label:'🍎 Tussendoortje'},
+    {key:'avondeten',label:'🌙 Avondeten'},{key:'snack',label:'🍿 Snack'}
+  ];
+  let totalCal=0,totalProt=0,totalCarbs=0,totalFat=0;
+  items.forEach(it=>{totalCal+=it.cal||0;totalProt+=it.prot||0;totalCarbs+=it.carbs||0;totalFat+=it.fat||0});
+  const g=getGoals();
+  let h='';
+  // Totals
+  h+='<div class="card" style="text-align:center;padding:14px">';
+  h+='<div style="font-size:28px;font-weight:800;color:'+(g.cal&&totalCal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'">'+totalCal+' <span style="font-size:14px;font-weight:500;color:var(--tm)">'+(g.cal?'/ '+g.cal+' kcal':'kcal')+'</span></div>';
+  if(g.cal)h+='<div class="gtr" style="margin-top:8px"><div class="gf" style="width:'+Math.min(100,Math.round(totalCal/g.cal*100))+'%;background:'+(totalCal<=g.cal*1.05?'var(--ac)':'var(--dn)')+'"></div></div>';
+  h+='<div style="display:flex;justify-content:center;gap:16px;margin-top:8px;font-size:12px;color:var(--tm)"><span><strong style="color:var(--bl)">'+totalProt+'g</strong> eiwit</span><span><strong>'+totalCarbs+'g</strong> kh</span><span><strong>'+totalFat+'g</strong> vet</span></div></div>';
+  // Search bar
+  h+='<div class="card" style="padding:12px"><div style="display:flex;gap:6px"><input type="text" id="foodSearch" placeholder="Zoek product..." style="flex:1;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;font-size:14px;background:var(--bg);color:var(--tx);font-family:inherit" oninput="debounceSearch(this.value)"><button onclick="startScan()" style="padding:8px 14px;border:none;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer;font-size:14px">📷</button></div>';
+  h+='<div id="scanPreview" style="display:none;margin-top:8px"><video id="scanVideo" style="width:100%;border-radius:10px" playsinline></video><button onclick="stopScan()" style="margin-top:4px;font-size:11px;color:var(--dn);background:none;border:none;cursor:pointer;font-family:inherit">Stop camera</button></div>';
+  h+='<div id="searchResults"></div></div>';
+  // Meal groups
+  groups.forEach(grp=>{
+    const grpItems=items.filter(it=>it.meal_group===grp.key);
+    const grpCal=grpItems.reduce((a,it)=>a+(it.cal||0),0);
+    const grpProt=grpItems.reduce((a,it)=>a+(it.prot||0),0);
+    h+='<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:700">'+grp.label+'</span><span style="font-size:10px;color:var(--tm)">'+(grpCal?grpCal+' kcal · '+grpProt+'g eiwit':'')+'</span></div>';
+    grpItems.forEach(it=>{
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--sf2);font-size:11px"><div style="flex:1;min-width:0"><span>'+esc(it.product_name)+'</span> <span style="color:var(--tm)">'+it.portion_g+'g</span></div><div style="display:flex;align-items:center;gap:8px"><span>'+it.cal+'kcal</span><button onclick="removeFoodItem(\''+it.id+'\')" style="font-size:9px;color:var(--dn);background:none;border:none;cursor:pointer;padding:2px">✕</button></div></div>';
+    });
+    h+='<button onclick="setAddGroup(\''+grp.key+'\')" style="font-size:11px;color:var(--ac);background:none;border:none;cursor:pointer;padding:4px 0;font-family:inherit;font-weight:600">+ Toevoegen</button></div>';
+  });
+  // Product count
+  const{count}=await sb.from('products').select('*',{count:'exact',head:true}).eq('user_id',U.id);
+  h+='<div style="text-align:center;font-size:10px;color:var(--tm);margin-top:10px">📦 '+(count||0)+' producten in je database</div>';
+  h+='<button class="btn" onclick="openNewProduct()" style="margin-top:8px;background:linear-gradient(135deg,var(--bl),var(--pr))">📦 Nieuw product toevoegen</button>';
+  el.innerHTML=h;
+}
+
+// Search
+function debounceSearch(q){clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>doFoodSearch(q),300)}
+async function doFoodSearch(q){
+  const el=document.getElementById('searchResults');if(!el)return;
+  if(!q||q.length<2){el.innerHTML='';return}
+  const results=await searchProducts(q);
+  if(!results.length){
+    el.innerHTML='<div style="font-size:11px;color:var(--tm);padding:8px">Geen resultaten. <a onclick="openNewProduct(null,\''+esc(q)+'\')" style="color:var(--ac);cursor:pointer;font-weight:600">Nieuw product aanmaken</a></div>';
+    return;
+  }
+  el.innerHTML=results.map(p=>'<div onclick="selectFoodProduct(\''+p.id+'\')" style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--sf2);cursor:pointer;font-size:12px"><div><strong>'+esc(p.name)+'</strong><div style="font-size:10px;color:var(--tm)">per 100g: '+p.cal_100g+'kcal · '+p.prot_100g+'g eiwit · '+p.carbs_100g+'g kh · '+p.fat_100g+'g vet</div></div><div style="font-size:10px;color:var(--tm)">'+(p.use_count?'⭐'+p.use_count+'x':'')+'</div></div>').join('');
+}
+
+// Select + portion
+function setAddGroup(group){
+  _addGroup=group;
+  const si=document.getElementById('foodSearch');
+  if(si){si.focus();si.placeholder='Zoek voor '+group+'...'}
+}
+async function selectFoodProduct(productId){
+  const{data}=await sb.from('products').select('*').eq('id',productId).limit(1);
+  if(!data?.[0])return;
+  _selectedProduct=data[0];
+  const p=_selectedProduct;
+  const el=document.getElementById('searchResults');
+  el.innerHTML='<div class="card" style="padding:10px;margin-top:4px"><div style="font-size:13px;font-weight:700;margin-bottom:6px">'+esc(p.name)+'</div><div class="fld"><label>Portie (gram)</label><input type="number" id="portionInput" value="'+(p.default_portion||100)+'" inputmode="numeric" style="font-size:18px;font-weight:700;text-align:center" oninput="updatePortionPreview()"></div><div id="portionPreview" style="text-align:center;font-size:12px;color:var(--tm)"></div><button class="btn" onclick="confirmAddFood()" style="margin-top:6px;font-size:13px;padding:8px">Toevoegen aan maaltijd</button></div>';
+  updatePortionPreview();
+}
+function updatePortionPreview(){
+  if(!_selectedProduct)return;
+  const p=_selectedProduct;
+  const g=parseFloat(document.getElementById('portionInput')?.value)||100;
+  const mult=g/100;
+  const el=document.getElementById('portionPreview');
+  if(el)el.textContent=Math.round(p.cal_100g*mult)+' kcal · '+Math.round(p.prot_100g*mult)+'g eiwit · '+Math.round(p.carbs_100g*mult)+'g kh · '+Math.round(p.fat_100g*mult)+'g vet';
+}
+async function confirmAddFood(){
+  if(!_selectedProduct)return;
+  const portion=parseFloat(document.getElementById('portionInput')?.value)||100;
+  const name=_selectedProduct.name;
+  await addMealItem(selD,_addGroup,_selectedProduct,portion);
+  _selectedProduct=null;
+  const si=document.getElementById('foodSearch');
+  if(si)si.value='';
+  toast(name+' toegevoegd','🍽️');
+  rFoodTest();
+}
+async function removeFoodItem(itemId){
+  await removeMealItem(itemId);
+  rFoodTest();
+  toast('Verwijderd');
+}
+
+// New product form
+function openNewProduct(ean,name,cal,prot,carbs,fat){
+  const el=document.getElementById('searchResults');if(!el)return;
+  el.innerHTML='<div class="card" style="padding:12px;margin-top:4px"><div style="font-size:13px;font-weight:700;margin-bottom:8px">📦 Nieuw product</div><div class="fld"><label>EAN (optioneel)</label><input type="text" id="npEan" value="'+(ean||'')+'" placeholder="Barcode"></div><div class="fld"><label>Naam</label><input type="text" id="npName" value="'+esc(name||'')+'" placeholder="bv. AH Havermout"></div><div style="font-size:10px;font-weight:600;color:var(--tm);margin:6px 0 4px">Per 100 gram:</div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="npCal" value="'+(cal||'')+'" inputmode="numeric"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="npProt" value="'+(prot||'')+'" inputmode="numeric"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="npCarbs" value="'+(carbs||'')+'" inputmode="numeric"></div><div class="fld"><label>Vet (g)</label><input type="number" id="npFat" value="'+(fat||'')+'" inputmode="numeric"></div></div><div class="fld"><label>Standaard portie (g)</label><input type="number" id="npPortion" value="100" inputmode="numeric"></div><button class="btn" onclick="saveNewProductSB()">Product opslaan 📦</button></div>';
+}
+async function saveNewProductSB(){
+  const name=document.getElementById('npName')?.value?.trim();
+  if(!name){toast('Vul een naam in','⚠️');return}
+  const ean=document.getElementById('npEan')?.value?.trim()||null;
+  if(ean){const existing=await getProductByEAN(ean);if(existing){toast('Product met deze EAN bestaat al: '+existing.name,'⚠️');return}}
+  const{data,error}=await sb.from('products').insert({
+    user_id:U.id,ean:ean,name:name,
+    cal_100g:parseFloat(document.getElementById('npCal')?.value)||0,
+    prot_100g:parseFloat(document.getElementById('npProt')?.value)||0,
+    carbs_100g:parseFloat(document.getElementById('npCarbs')?.value)||0,
+    fat_100g:parseFloat(document.getElementById('npFat')?.value)||0,
+    default_portion:parseFloat(document.getElementById('npPortion')?.value)||100,
+    source:'user',use_count:0
+  }).select();
+  if(error){toast('Fout: '+error.message,'⚠️');return}
+  document.getElementById('searchResults').innerHTML='';
+  const si=document.getElementById('foodSearch');if(si)si.value='';
+  rFoodTest();toast('Product opgeslagen: '+name+' 📦');
+}
+
+// Barcode scanner
 async function startScan(){const preview=document.getElementById('scanPreview'),video=document.getElementById('scanVideo');if(!preview||!video)return;preview.style.display='block';try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});video.srcObject=scanStream;video.play();if('BarcodeDetector' in window){const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a']});const loop=async()=>{if(!scanStream)return;try{const bc=await detector.detect(video);if(bc.length){stopScan();handleEAN(bc[0].rawValue);return}}catch(e){}requestAnimationFrame(loop)};loop()}else{stopScan();toast('Barcode scanner niet ondersteund. Voer EAN handmatig in.','⚠️')}}catch(e){stopScan();toast('Camera niet beschikbaar','⚠️')}}
 function stopScan(){if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}const p=document.getElementById('scanPreview');if(p)p.style.display='none'}
-function handleEAN(ean){const db=S.foodDB||[];const found=db.find(p=>p.ean===ean);if(found){document.getElementById('foodSearch').value=found.name;showSearchResults([found]);toast('Product gevonden: '+found.name,'📦')}else{tryOFF(ean)}}
-async function tryOFF(ean){try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+ean+'.json');const d=await r.json();if(d.status===1&&d.product){const p=d.product;const n=p.product_name||p.product_name_nl||'Onbekend';const nut=p.nutriments||{};openNewProduct(ean,n,Math.round(nut['energy-kcal_100g']||0),Math.round(nut.proteins_100g||0),Math.round(nut.carbohydrates_100g||0),Math.round(nut.fat_100g||0));toast('Gevonden op Open Food Facts! Check de waarden.','🌍')}else{openNewProduct(ean);toast('Niet gevonden. Vul handmatig in.','📦')}}catch(e){openNewProduct(ean);toast('Geen verbinding. Vul handmatig in.','📦')}}
-function searchFood(q){const el=document.getElementById('searchResults');if(!el)return;if(!q||q.length<2){el.innerHTML='';return}const db=S.foodDB||[];const ql=q.toLowerCase();let res=db.filter(p=>p.name.toLowerCase().includes(ql)||p.ean===q);res.sort((a,b)=>(b.useCount||0)-(a.useCount||0));showSearchResults(res.slice(0,8))}
-function showSearchResults(results){const el=document.getElementById('searchResults');if(!el)return;if(!results.length){el.innerHTML='<div style="font-size:11px;color:var(--tm);padding:4px">Geen resultaten. <a onclick="openNewProduct()" style="color:var(--ac);cursor:pointer">Nieuw product toevoegen</a></div>';return}el.innerHTML=results.map(p=>'<div onclick="selectProduct(\''+p.ean+'\')" style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--sf2);cursor:pointer;font-size:12px"><div><strong>'+esc(p.name)+'</strong><div style="font-size:10px;color:var(--tm)">per 100g: '+p.cal+'kcal · '+p.prot+'g eiwit</div></div><div style="font-size:10px;color:var(--tm)">'+(p.useCount?'⭐'+p.useCount+'x':'')+'</div></div>').join('')}
-function openAddFood(group){addFoodGroup=group;const si=document.getElementById('foodSearch');if(si){si.focus();si.placeholder='Zoek voor '+group+'...'}}
-function selectProduct(ean){const db=S.foodDB||[];const p=db.find(x=>x.ean===ean);if(!p)return;const el=document.getElementById('searchResults');el.innerHTML='<div class="card" style="padding:10px;margin-top:4px"><div style="font-size:13px;font-weight:700;margin-bottom:6px">'+esc(p.name)+'</div><div class="fld"><label>Portie (gram)</label><input type="number" id="portionInput" value="'+(p.portion||100)+'" inputmode="numeric" style="font-size:18px;font-weight:700;text-align:center" oninput="updatePortionPreview(\''+ean+'\')"></div><div id="portionPreview" style="text-align:center;font-size:12px;color:var(--tm)"></div><button class="btn" onclick="addToMeal(\''+ean+'\')" style="margin-top:6px;font-size:13px;padding:8px">Toevoegen aan '+(addFoodGroup||'maaltijd')+'</button></div>';updatePortionPreview(ean)}
-function updatePortionPreview(ean){const db=S.foodDB||[];const p=db.find(x=>x.ean===ean);if(!p)return;const g=parseFloat(document.getElementById('portionInput')?.value)||100;const m=g/100;const el=document.getElementById('portionPreview');if(el)el.textContent=Math.round(p.cal*m)+' kcal · '+Math.round(p.prot*m)+'g eiwit · '+Math.round(p.carbs*m)+'g kh · '+Math.round(p.fat*m)+'g vet'}
-async function addToMeal(ean){const db=S.foodDB||[];const p=db.find(x=>x.ean===ean);if(!p)return;const portion=parseFloat(document.getElementById('portionInput')?.value)||100;const m=portion/100;const item={name:p.name,ean:p.ean,portion:Math.round(portion),cal:Math.round(p.cal*m),prot:Math.round(p.prot*m),carbs:Math.round(p.carbs*m),fat:Math.round(p.fat*m)};const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].testMeals)E[dk].testMeals={};const group=addFoodGroup||'Ontbijt';if(!E[dk].testMeals[group])E[dk].testMeals[group]=[];E[dk].testMeals[group].push(item);const pi=db.findIndex(x=>x.ean===ean);if(pi>=0){db[pi].useCount=(db[pi].useCount||0)+1;S.foodDB=db;saveS()}await saveRaw(dk);addFoodGroup=null;const si=document.getElementById('foodSearch');if(si)si.value='';rFoodTest();toast(item.name+' toegevoegd ('+item.cal+' kcal)')}
-async function removeTestItem(group,index){const dk=selD;if(E[dk]?.testMeals?.[group]){E[dk].testMeals[group].splice(index,1);if(!E[dk].testMeals[group].length)delete E[dk].testMeals[group];await saveRaw(dk);rFoodTest();toast('Verwijderd')}}
-function openNewProduct(ean,name,cal,prot,carbs,fat){const el=document.getElementById('searchResults');if(!el)return;el.innerHTML='<div class="card" style="padding:12px;margin-top:4px"><div style="font-size:13px;font-weight:700;margin-bottom:8px">📦 Nieuw product</div><div class="fld"><label>EAN (optioneel)</label><input type="text" id="npEan" value="'+(ean||'')+'" placeholder="Scan of typ barcode"></div><div class="fld"><label>Naam</label><input type="text" id="npName" value="'+esc(name||'')+'" placeholder="bv. AH Havermout"></div><div style="font-size:10px;font-weight:600;color:var(--tm);margin:6px 0 4px">Per 100 gram:</div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="npCal" value="'+(cal||'')+'" inputmode="numeric"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="npProt" value="'+(prot||'')+'" inputmode="numeric"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="npCarbs" value="'+(carbs||'')+'" inputmode="numeric"></div><div class="fld"><label>Vet (g)</label><input type="number" id="npFat" value="'+(fat||'')+'" inputmode="numeric"></div></div><div class="fld"><label>Standaard portie (g)</label><input type="number" id="npPortion" value="100" inputmode="numeric"></div><button class="btn" onclick="saveNewProduct()">Product opslaan 📦</button></div>'}
-async function saveNewProduct(){const ean=document.getElementById('npEan')?.value?.trim()||('custom_'+Date.now());const name=document.getElementById('npName')?.value?.trim();if(!name){toast('Vul een naam in','⚠️');return}const product={ean,name,cal:parseFloat(document.getElementById('npCal')?.value)||0,prot:parseFloat(document.getElementById('npProt')?.value)||0,carbs:parseFloat(document.getElementById('npCarbs')?.value)||0,fat:parseFloat(document.getElementById('npFat')?.value)||0,portion:parseFloat(document.getElementById('npPortion')?.value)||100,useCount:0,_ts:Date.now()};if(!S.foodDB)S.foodDB=[];const existing=S.foodDB.findIndex(p=>p.ean===ean);if(existing>=0)S.foodDB[existing]=product;else S.foodDB.push(product);await saveS();document.getElementById('searchResults').innerHTML='';const si=document.getElementById('foodSearch');if(si)si.value='';rFoodTest();toast('Product opgeslagen: '+name+' 📦')}
+async function handleEAN(ean){
+  const found=await getProductByEAN(ean);
+  if(found){document.getElementById('foodSearch').value=found.name;selectFoodProduct(found.id);toast('Product gevonden: '+found.name,'📦')}
+  else{tryOFF(ean)}
+}
+async function tryOFF(ean){try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+ean+'.json');const d=await r.json();if(d.status===1&&d.product){const p=d.product;const n=p.product_name||p.product_name_nl||'Onbekend';const nut=p.nutriments||{};openNewProduct(ean,n,Math.round(nut['energy-kcal_100g']||0),Math.round(nut.proteins_100g||0),Math.round(nut.carbohydrates_100g||0),Math.round(nut.fat_100g||0));toast('Gevonden op Open Food Facts!','🌍')}else{openNewProduct(ean);toast('Niet gevonden. Vul handmatig in.','📦')}}catch(e){openNewProduct(ean);toast('Geen verbinding. Vul handmatig in.','📦')}}
+
 
 checkSess()
 </script></body></html>
