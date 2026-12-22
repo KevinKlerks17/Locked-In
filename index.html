@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Locked In"><meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-<title>Locked In 🔒 v8.11</title>
+<title>Locked In 🔒 v2.3</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.12/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
@@ -375,9 +375,21 @@ async function saveQuickLog(){const dk=selD;if(!E[dk])E[dk]={};if(!E[dk].meals)E
   if(!c&&!p&&!k&&!f){delete E[dk].meals.totaal}else{E[dk].meals.totaal={cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f),_ts:Date.now()}}
   await saveRaw(dk);render();let _xpT=addXP(10,'food_log',true);const ft2=foodTotals(dk),g2=getGoals();if(g2.prot&&ft2.prot>=g2.prot*.9)_xpT+=addXP(15,'protein_hit',true);if(g2.cal&&ft2.cal>0&&ft2.cal<=g2.cal*1.05)_xpT+=addXP(15,'kcal_hit',true);toast('Voeding opgeslagen ✓'+(_xpT?' (+'+_xpT+' XP)':''))}
 
-// Merge synced food data into totals
+// Merge synced food data + meal_items into totals
+let _mealItemsCache={};
+async function loadMealItemsForDay(dk){
+  if(_mealItemsCache[dk])return _mealItemsCache[dk];
+  if(!U?.id)return{cal:0,prot:0,carbs:0,fat:0};
+  const items=await getMealItems(dk);
+  const t={cal:0,prot:0,carbs:0,fat:0};
+  items.forEach(it=>{t.cal+=it.cal||0;t.prot+=it.prot||0;t.carbs+=it.carbs||0;t.fat+=it.fat||0});
+  _mealItemsCache[dk]=t;return t;
+}
 function foodTotalsMerged(dk){const dd=E[dk];const ft=foodTotals(dk);const synced=dd?._synced_food;
   if(synced&&!ft.cal)return{cal:Math.round(synced.kcal||0),prot:Math.round(synced.prot||0),carbs:Math.round(synced.carbs||0),fat:Math.round(synced.fat||0)};
+  // Add cached meal_items totals
+  const mi=_mealItemsCache[dk];
+  if(mi&&(mi.cal||mi.prot))return{cal:ft.cal+mi.cal,prot:ft.prot+mi.prot,carbs:ft.carbs+mi.carbs,fat:ft.fat+mi.fat};
   return ft}
 
 // Load synced data from health_sync table
@@ -395,7 +407,7 @@ function closeP(){document.getElementById('pan').classList.remove('open');docume
 // Render
 function render(){rDateNav();if(selD===tdy()){const _dd=E[selD]||{};let _f=0;if(_dd.health)_f++;if(_dd.meals&&Object.keys(_dd.meals).length)_f++;if(_dd.sleep)_f++;if(_dd.mental||getMental(selD))_f++;if(_dd.sport)_f++;if(_f>=5)addXP(25,'all_goals');const _st=calcStreak();checkRecord('streak',_st,'Langste streak',true);const _cw=latestW();if(_cw)checkRecord('weight',_cw,'Laagste gewicht',false);const _stp=_dd?.sport?.steps;if(_stp)checkRecord('steps',_stp,'Meeste stappen',true);const _tm=(_dd?.sport?.krachtMin||0)+(_dd?.sport?.cardioMin||0);if(_tm)checkRecord('training',_tm,'Langste training',true);const _m=calcMomentum();if(_m){checkRecord('momentum',_m.score,'Hoogste momentum',true);if(!S._momentumDaily)S._momentumDaily={};S._momentumDaily[tdy()]=_m.score;saveCache();}const _ms=calcDailyMicro();if(_ms)checkRecord('microscore',_ms,'Hoogste dagscore',true);const _dl=DRINKS.reduce((a,d)=>a+(_dd?.drinks?.[d.k]||0)*d.ml/1000,0);if(_dl)checkRecord('water',Math.round(_dl*10)/10,'Meeste water',true);const _co=S._comboCount||0;if(_co)checkRecord('combo',_co,'Hoogste combo',true)}const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rConsistHeatmap();rCharts();rCorrelations()}else if(id==='tabRapport'){rWeeklyCoachNarrative();rHerstelUitleg();rRedThread();rPersonalFormula();rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis();rMonthlyRecap();rRecordsBoard();initExpDates()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm();else if(id==='tabFoodTest')rFoodTest()}
 
-function rHome(){rDateNav();rMeetReminder();rComeback();rSetupBnr();rExitStrategy();rWeekPlan();rStreak();rWeekFocus();rDailyChallenge();rQuote();rHolidayTip();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelCard();rMomentum();rWarnings();rPredictive();rNonScaleVictories();rRefeed();rDietBreak();rRecomp();rCats();rWeekGoalCard();rWeekReview();rHabitCard();rBadgeCard();
+function rHome(){loadMealItemsForDay(selD).then(()=>{rGoalBars()});rDateNav();rMeetReminder();rComeback();rSetupBnr();rExitStrategy();rWeekPlan();rStreak();rWeekFocus();rDailyChallenge();rQuote();rHolidayTip();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelCard();rMomentum();rWarnings();rPredictive();rNonScaleVictories();rRefeed();rDietBreak();rRecomp();rCats();rWeekGoalCard();rWeekReview();rHabitCard();rBadgeCard();
   // Dynamic width for habits/badges
   const _hc=document.getElementById('habitCard'),_bc=document.getElementById('badgeCard');
   if(_hc&&_bc){if(!_hc.innerHTML.trim()){_hc.style.display='none';_bc.style.flex='1 1 100%'}else{_hc.style.display='';_hc.style.flex='1 1 0'}if(!_bc.innerHTML.trim()){_bc.style.display='none';_hc.style.flex='1 1 100%'}else{_bc.style.display='';_bc.style.flex='1 1 0'}}
@@ -1113,18 +1125,21 @@ async function addMealItem(dateKey,mealGroup,product,portionG){
     product_id:product.id,product_name:product.name,
     portion_g:Math.round(portionG),
     cal:Math.round(product.cal_100g*mult),prot:Math.round(product.prot_100g*mult),
-    carbs:Math.round(product.carbs_100g*mult),fat:Math.round(product.fat_100g*mult)
+    carbs:Math.round(product.carbs_100g*mult),fat:Math.round(product.fat_100g*mult),
+    source:'manual'
   };
   const{error}=await sb.from('meal_items').insert(item);
   if(error)console.error('addMealItem error:',error);
+  delete _mealItemsCache[dateKey];
   await sb.from('products').update({use_count:(product.use_count||0)+1}).eq('id',product.id);
 }
 async function getMealItems(dateKey){
-  const{data}=await sb.from('meal_items').select('*').eq('user_id',U.id).eq('date_key',dateKey).order('created_at');
+  const{data}=await sb.from('meal_items').select('*').eq('date_key',dateKey).or('user_id.eq.'+U.id+',source.eq.mealplanner').order('created_at');
   return data||[];
 }
 async function removeMealItem(itemId){
   await sb.from('meal_items').delete().eq('id',itemId).eq('user_id',U.id);
+  delete _mealItemsCache[selD];
 }
 
 // Render
@@ -1156,7 +1171,12 @@ async function rFoodTest(){const el=document.getElementById('foodTestContent');i
     const grpProt=grpItems.reduce((a,it)=>a+(it.prot||0),0);
     h+='<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:700">'+grp.label+'</span><span style="font-size:10px;color:var(--tm)">'+(grpCal?grpCal+' kcal · '+grpProt+'g eiwit':'')+'</span></div>';
     grpItems.forEach(it=>{
-      h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--sf2);font-size:11px"><div style="flex:1;min-width:0"><span>'+esc(it.product_name)+'</span> <span style="color:var(--tm)">'+it.portion_g+'g</span></div><div style="display:flex;align-items:center;gap:8px"><span>'+it.cal+'kcal</span><button onclick="removeFoodItem(\''+it.id+'\')" style="font-size:9px;color:var(--dn);background:none;border:none;cursor:pointer;padding:2px">✕</button></div></div>';
+      const isMp=it.source==='mealplanner';
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--sf2);font-size:11px'+(isMp?';opacity:.85':'')+'">';
+      h+='<div style="flex:1;min-width:0">'+(isMp?'<span style="font-size:9px" title="Uit weekplanner">📅</span> ':'')+'<span>'+esc(it.product_name)+'</span> <span style="color:var(--tm)">'+it.portion_g+'g</span></div>';
+      h+='<div style="display:flex;align-items:center;gap:8px"><span>'+it.cal+'kcal</span>';
+      if(!isMp)h+='<button onclick="removeFoodItem(\''+it.id+'\')" style="font-size:9px;color:var(--dn);background:none;border:none;cursor:pointer;padding:2px">✕</button>';
+      h+='</div></div>';
     });
     h+='<button onclick="setAddGroup(\''+grp.key+'\')" style="font-size:11px;color:var(--ac);background:none;border:none;cursor:pointer;padding:4px 0;font-family:inherit;font-weight:600">+ Toevoegen</button></div>';
   });
