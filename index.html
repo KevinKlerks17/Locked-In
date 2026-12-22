@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Locked In"><meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-<title>Locked In 🔒 v2.3</title>
+<title>Locked In 🔒 v2.4</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.12/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
@@ -209,7 +209,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="cats" id="catCards"></div>
 <div id="weekGoalCard"></div><div id="weekReviewCard"></div><div class="crow" id="habitBadgeRow"><div id="habitCard" style="flex:1;min-width:0"></div><div id="badgeCard" style="flex:1;min-width:0"></div></div><div id="wjdCard"></div><div id="conclusionCard"></div></div>
 <!-- Voeding -->
-<div class="tv" id="tabFood"><div id="foodDrinks"></div><div id="foodForm"></div></div>
+<div class="tv" id="tabFood"><div id="foodDrinks"></div><div id="foodTestContent"></div></div>
 <!-- Gezondheid -->
 <div class="tv" id="tabHealth"><div class="st" style="margin-top:0">💚 Gezondheid</div><div id="healthWeekPlan"></div><div id="healthForm"></div></div>
 <!-- Mentaal -->
@@ -225,7 +225,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="tv" id="tabHist"><div class="st" style="margin-top:0">📜 Historie</div>
 <div style="display:flex;gap:5px;margin-bottom:10px;overflow-x:auto"><button class="fbtn on" onclick="fHist('all',this)">Alles</button><button class="fbtn" onclick="fHist('health',this)">Gezondheid</button><button class="fbtn" onclick="fHist('food',this)">Eten</button><button class="fbtn" onclick="fHist('drinks',this)">Drinken</button><button class="fbtn" onclick="fHist('sleep',this)">Slaap</button><button class="fbtn" onclick="fHist('mental',this)">Mentaal</button><button class="fbtn" onclick="fHist('supplements',this)">Suppl.</button><button class="fbtn" onclick="fHist('challenge',this)">⚡ Uitdaging</button></div><div id="challengeHistory"></div><div id="histList"></div></div>
 <div class="tv" id="tabSet"><div class="st" style="margin-top:0">⚙️ Instellingen</div><div id="settingsForm"></div></div>
-<div class="tv" id="tabFoodTest"><div class="st" style="margin-top:0">🧪 Voedingslogger Test</div><div id="foodTestContent"></div></div>
+<div class="tv" id="tabFoodTest"><div class="st" style="margin-top:0">🏋️ Sport</div><div id="sportTestContent"><div class="card" style="text-align:center;padding:30px;color:var(--tm)"><div style="font-size:40px;margin-bottom:10px">🏋️</div><div style="font-size:14px;font-weight:600">Binnenkort beschikbaar</div><div style="font-size:11px;margin-top:4px">Trainingsschema's, progressie tracking en meer</div></div></div></div>
 </div>
 <!-- Portion panel -->
 <div class="pov" id="panOv" onclick="closeP()"></div>
@@ -236,7 +236,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <button class="mm-item" onclick="goTab('Rapport')">📋 Rapport</button>
 <button class="mm-item" onclick="goTab('Hist')">📜 Historie</button>
 <button class="mm-item" onclick="goTab('Set')">⚙️ Instellingen</button>
-<button class="mm-item" onclick="goTab('FoodTest')">🧪 Voeding Test</button>
+<button class="mm-item" onclick="goTab('FoodTest')">🏋️ Sport Test</button>
 </div>
 <!-- Nav -->
 <div class="bnav">
@@ -292,11 +292,14 @@ function bmr(w,h,a,g){return g==='m'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161}
 function latestW(){const ds=Object.keys(E).sort().reverse();for(const d of ds)if(E[d]?.health?.weight)return E[d].health.weight;return null}
 function calcG(pro,sportData){const cw=latestW()||pro.weight;const b=bmr(cw,pro.height,pro.age,pro.gender);const base=Math.round(b*(pro.activity||1.2));const ex=sportData?.sportCal||calcSportCal(sportData,cw);const doel=pro.doel||'afvallen';const tempo=pro.tempo||'normaal';let dp=0,protMult=1.8;if(doel==='afvallen'){dp={rustig:.15,normaal:.20,snel:.25,intensief:.30}[tempo]||.20;protMult=1.8}else if(doel==='recompositie'){dp=.05;protMult=2.2}else if(doel==='onderhoud'){dp=0;protMult=1.6}else if(doel==='spieropbouw'){dp=-({rustig:.05,normaal:.10,snel:.15,intensief:.20}[tempo]||.10);protMult=2.0}else if(doel==='aankomen'){dp=-({rustig:.10,normaal:.15,snel:.20,intensief:.25}[tempo]||.15);protMult=1.6}const cal=Math.round(base*(1-dp));const prot=Math.round(cw*protMult);const fatCal=Math.round(cal*0.25);const fat=Math.round(fatCal/9);const carbsCal=cal-prot*4-fatCal;const carbs=Math.max(0,Math.round(carbsCal/4));return{bmr:Math.round(b),base,tdee:base+ex,cal,prot,fat,carbs,protMult,water:2.5,sleep:7.5,dp,ex,cw,doel}}
 function getGoals(){const g={};const sport=E[selD]?.sport||null;if(S.profile){const a=calcG(S.profile,sport);g.cal=a.cal;g.prot=a.prot;g.fat=a.fat;g.carbs=a.carbs;g.water=a.water;g.sleep=a.sleep;g._a=a}if(S.goalCal)g.cal=S.goalCal;if(S.goalProt)g.prot=S.goalProt;if(S.goalWater)g.water=S.goalWater;if(S.goalSleep)g.sleep=S.goalSleep;return g}
-function foodTotals(dk){const dd=E[dk];if(!dd)return{cal:0,prot:0,carbs:0,fat:0};
-  let c=0,p=0,k=0,f=0;
-  if(dd.meals){const t=dd.meals.totaal;if(t){c=t.cal||0;p=t.prot||0;k=t.carbs||0;f=t.fat||0}
+function foodTotals(dk){let c=0,p=0,k=0,f=0;
+  const dd=E[dk];
+  if(dd?.meals){const t=dd.meals.totaal;if(t){c=t.cal||0;p=t.prot||0;k=t.carbs||0;f=t.fat||0}
     MEALS.forEach(m=>{const ml=dd.meals[m];if(!ml)return;c+=ml.cal||0;p+=ml.prot||0;k+=ml.carbs||0;f+=ml.fat||0})}
-  if(!c&&!p&&dd._synced_food){const s=dd._synced_food;c=s.kcal||0;p=s.prot||0;k=s.carbs||0;f=s.fat||0}
+  if(!c&&!p&&dd?._synced_food){const s=dd._synced_food;c=s.kcal||0;p=s.prot||0;k=s.carbs||0;f=s.fat||0}
+  // Add meal_items from Supabase (cached)
+  const mi=_mealItemsCache[dk];
+  if(mi){c+=mi.cal;p+=mi.prot;k+=mi.carbs;f+=mi.fat}
   return{cal:Math.round(c),prot:Math.round(p),carbs:Math.round(k),fat:Math.round(f)}}
 function haptic(){try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
 
@@ -355,7 +358,7 @@ function rFoodForm(){const el=document.getElementById('foodForm');if(!el)return;
   function mBar(l,cur,tgt,u,col){if(!tgt)return '';const p=Math.min(100,Math.round(cur/tgt*100));const ok=l==='Kcal'?cur<=tgt*1.05:cur>=tgt*.9;return'<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px"><span style="font-weight:600">'+l+'</span><span style="font-weight:700;color:'+(ok?'var(--ac)':'var(--tm)')+'">'+cur+u+' / '+tgt+u+'</span></div><div class="gtr"><div class="gf" style="width:'+p+'%;background:'+col+'"></div></div></div>'}
   el.innerHTML='<div class="st" style="margin-top:0">🍽️ Voeding</div>'+
   '<div class="card" style="padding:14px 16px">'+mBar('Kcal',ft.cal,g.cal,'','var(--ac)')+mBar('Eiwit',ft.prot,g.prot,'g','var(--bl)')+mBar('Koolhydraten',ft.carbs,g.carbs,'g','var(--or)')+mBar('Vet',ft.fat,g.fat,'g','var(--pr)')+(sportCal?'<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)"><span>🔥 Sport verbranding</span><span style="font-weight:700;color:var(--ac)">-'+sportCal+' kcal</span></div>':'')+(ft.cal>0&&sportCal?'<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px"><span>📊 Netto balans</span><span style="font-weight:700;color:'+(netto<0?'var(--ac)':'var(--tx)')+'">'+ft.cal+' - '+sportCal+' = '+netto+' kcal</span></div>':'')+'</div>'+
-  '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;font-weight:700">📝 Dagtotalen</span><span style="font-size:10px;color:var(--tm)">vanuit Virtuafood</span></div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="fq_cal" value="'+(dd.meals?.totaal?.cal||'')+'" inputmode="numeric" placeholder="1652" style="font-size:20px;font-weight:700;padding:12px;text-align:center"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="fq_prot" value="'+(dd.meals?.totaal?.prot||'')+'" inputmode="numeric" placeholder="115" style="font-size:20px;font-weight:700;padding:12px;text-align:center"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="fq_carbs" value="'+(dd.meals?.totaal?.carbs||'')+'" inputmode="numeric" placeholder="180" style="font-size:20px;font-weight:700;padding:12px;text-align:center"></div><div class="fld"><label>Vet (g)</label><input type="number" id="fq_fat" value="'+(dd.meals?.totaal?.fat||'')+'" inputmode="numeric" placeholder="47" style="font-size:20px;font-weight:700;padding:12px;text-align:center"></div></div><button class="btn" onclick="saveQuickLog()" style="font-size:14px;padding:12px">Opslaan 🍽️</button></div>'+
+  '<div class="card tap" onclick="this.querySelector(\'.ql-detail\').style.display=this.querySelector(\'.ql-detail\').style.display===\'none\'?\'block\':\'none\'" style="padding:10px 14px"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:700">📝 Quick-log totalen</span><span style="font-size:10px;color:var(--tm)">'+(dd.meals?.totaal?.cal?dd.meals.totaal.cal+' kcal':'tap om in te vullen')+'</span></div><div class="ql-detail" style="display:none;margin-top:8px;border-top:1px solid var(--bd);padding-top:8px" onclick="event.stopPropagation()"><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="fq_cal" value="'+(dd.meals?.totaal?.cal||'')+'" inputmode="numeric" placeholder="1652"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="fq_prot" value="'+(dd.meals?.totaal?.prot||'')+'" inputmode="numeric" placeholder="115"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="fq_carbs" value="'+(dd.meals?.totaal?.carbs||'')+'" inputmode="numeric" placeholder="180"></div><div class="fld"><label>Vet (g)</label><input type="number" id="fq_fat" value="'+(dd.meals?.totaal?.fat||'')+'" inputmode="numeric" placeholder="47"></div></div><button class="btn" onclick="saveQuickLog()" style="font-size:13px;padding:8px">Opslaan</button></div></div>'+
   // Alcohol counter
   '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:700">🍺 Alcohol</span><div style="display:flex;align-items:center;gap:10px">'+(dd.alcohol?'<button onclick="subAlc()" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center">−</button>':'')+'<span style="font-size:18px;font-weight:800">'+(dd.alcohol||0)+'</span><button onclick="addAlc()" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center">+</button><span style="font-size:10px;color:var(--tm)">glazen</span></div></div></div>'+
   // Supplementen checklist (moved from health)
@@ -405,7 +408,7 @@ async function loadSyncData(){if(!U)return;try{
 function closeP(){document.getElementById('pan').classList.remove('open');document.getElementById('panOv').classList.remove('open');portionItem=null}
 
 // Render
-function render(){rDateNav();if(selD===tdy()){const _dd=E[selD]||{};let _f=0;if(_dd.health)_f++;if(_dd.meals&&Object.keys(_dd.meals).length)_f++;if(_dd.sleep)_f++;if(_dd.mental||getMental(selD))_f++;if(_dd.sport)_f++;if(_f>=5)addXP(25,'all_goals');const _st=calcStreak();checkRecord('streak',_st,'Langste streak',true);const _cw=latestW();if(_cw)checkRecord('weight',_cw,'Laagste gewicht',false);const _stp=_dd?.sport?.steps;if(_stp)checkRecord('steps',_stp,'Meeste stappen',true);const _tm=(_dd?.sport?.krachtMin||0)+(_dd?.sport?.cardioMin||0);if(_tm)checkRecord('training',_tm,'Langste training',true);const _m=calcMomentum();if(_m){checkRecord('momentum',_m.score,'Hoogste momentum',true);if(!S._momentumDaily)S._momentumDaily={};S._momentumDaily[tdy()]=_m.score;saveCache();}const _ms=calcDailyMicro();if(_ms)checkRecord('microscore',_ms,'Hoogste dagscore',true);const _dl=DRINKS.reduce((a,d)=>a+(_dd?.drinks?.[d.k]||0)*d.ml/1000,0);if(_dl)checkRecord('water',Math.round(_dl*10)/10,'Meeste water',true);const _co=S._comboCount||0;if(_co)checkRecord('combo',_co,'Hoogste combo',true)}const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood')rFood();else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rConsistHeatmap();rCharts();rCorrelations()}else if(id==='tabRapport'){rWeeklyCoachNarrative();rHerstelUitleg();rRedThread();rPersonalFormula();rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis();rMonthlyRecap();rRecordsBoard();initExpDates()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm();else if(id==='tabFoodTest')rFoodTest()}
+function render(){rDateNav();if(selD===tdy()){const _dd=E[selD]||{};let _f=0;if(_dd.health)_f++;if(_dd.meals&&Object.keys(_dd.meals).length)_f++;if(_dd.sleep)_f++;if(_dd.mental||getMental(selD))_f++;if(_dd.sport)_f++;if(_f>=5)addXP(25,'all_goals');const _st=calcStreak();checkRecord('streak',_st,'Langste streak',true);const _cw=latestW();if(_cw)checkRecord('weight',_cw,'Laagste gewicht',false);const _stp=_dd?.sport?.steps;if(_stp)checkRecord('steps',_stp,'Meeste stappen',true);const _tm=(_dd?.sport?.krachtMin||0)+(_dd?.sport?.cardioMin||0);if(_tm)checkRecord('training',_tm,'Langste training',true);const _m=calcMomentum();if(_m){checkRecord('momentum',_m.score,'Hoogste momentum',true);if(!S._momentumDaily)S._momentumDaily={};S._momentumDaily[tdy()]=_m.score;saveCache();}const _ms=calcDailyMicro();if(_ms)checkRecord('microscore',_ms,'Hoogste dagscore',true);const _dl=DRINKS.reduce((a,d)=>a+(_dd?.drinks?.[d.k]||0)*d.ml/1000,0);if(_dl)checkRecord('water',Math.round(_dl*10)/10,'Meeste water',true);const _co=S._comboCount||0;if(_co)checkRecord('combo',_co,'Hoogste combo',true)}const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood'){rFood();rFoodTest()}else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rConsistHeatmap();rCharts();rCorrelations()}else if(id==='tabRapport'){rWeeklyCoachNarrative();rHerstelUitleg();rRedThread();rPersonalFormula();rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis();rMonthlyRecap();rRecordsBoard();initExpDates()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm();else if(id==='tabFoodTest')rFoodTest()}
 
 function rHome(){loadMealItemsForDay(selD).then(()=>{rGoalBars()});rDateNav();rMeetReminder();rComeback();rSetupBnr();rExitStrategy();rWeekPlan();rStreak();rWeekFocus();rDailyChallenge();rQuote();rHolidayTip();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelCard();rMomentum();rWarnings();rPredictive();rNonScaleVictories();rRefeed();rDietBreak();rRecomp();rCats();rWeekGoalCard();rWeekReview();rHabitCard();rBadgeCard();
   // Dynamic width for habits/badges
@@ -1211,9 +1214,38 @@ async function selectFoodProduct(productId){
   if(!data?.[0])return;
   _selectedProduct=data[0];
   const p=_selectedProduct;
+  const pw=p.piece_weight;
   const el=document.getElementById('searchResults');
-  el.innerHTML='<div class="card" style="padding:10px;margin-top:4px"><div style="font-size:13px;font-weight:700;margin-bottom:6px">'+esc(p.name)+'</div><div class="fld"><label>Portie (gram)</label><input type="number" id="portionInput" value="'+(p.default_portion||100)+'" inputmode="numeric" style="font-size:18px;font-weight:700;text-align:center" oninput="updatePortionPreview()"></div><div id="portionPreview" style="text-align:center;font-size:12px;color:var(--tm)"></div><button class="btn" onclick="confirmAddFood()" style="margin-top:6px;font-size:13px;padding:8px">Toevoegen aan maaltijd</button></div>';
+  let h='<div class="card" style="padding:10px;margin-top:4px"><div style="font-size:13px;font-weight:700;margin-bottom:6px">'+esc(p.name)+'</div>';
+  if(pw){
+    h+='<div style="display:flex;gap:6px;margin-bottom:6px">';
+    h+='<button class="fbtn on" onclick="setPieceMode(false,this)" id="btnGram">Gram</button>';
+    h+='<button class="fbtn" onclick="setPieceMode(true,this)" id="btnStuk">Stuks ('+pw+'g/stuk)</button></div>';
+    h+='<div class="fld" id="portionGramField"><label>Portie (gram)</label><input type="number" id="portionInput" value="'+(p.default_portion||100)+'" inputmode="numeric" style="font-size:18px;font-weight:700;text-align:center" oninput="updatePortionPreview()"></div>';
+    h+='<div class="fld" id="portionPieceField" style="display:none"><label>Aantal stuks</label><input type="number" id="pieceInput" value="1" inputmode="numeric" min="1" style="font-size:18px;font-weight:700;text-align:center" oninput="updatePiecePreview()"></div>';
+  } else {
+    h+='<div class="fld"><label>Portie (gram)</label><input type="number" id="portionInput" value="'+(p.default_portion||100)+'" inputmode="numeric" style="font-size:18px;font-weight:700;text-align:center" oninput="updatePortionPreview()"></div>';
+  }
+  h+='<div id="portionPreview" style="text-align:center;font-size:12px;color:var(--tm)"></div><button class="btn" onclick="confirmAddFood()" style="margin-top:6px;font-size:13px;padding:8px">Toevoegen aan maaltijd</button></div>';
+  el.innerHTML=h;
   updatePortionPreview();
+}
+let _pieceMode=false;
+function setPieceMode(on,btn){
+  _pieceMode=on;
+  document.getElementById('portionGramField').style.display=on?'none':'block';
+  const pf=document.getElementById('portionPieceField');if(pf)pf.style.display=on?'block':'none';
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  if(on)updatePiecePreview();else updatePortionPreview();
+}
+function updatePiecePreview(){
+  if(!_selectedProduct)return;
+  const p=_selectedProduct;
+  const n=parseInt(document.getElementById('pieceInput')?.value)||1;
+  const g=n*(p.piece_weight||100);
+  const mult=g/100;
+  const el=document.getElementById('portionPreview');
+  if(el)el.textContent=n+' stuk'+(n>1?'s':'')+' ('+g+'g) = '+Math.round(p.cal_100g*mult)+' kcal · '+Math.round(p.prot_100g*mult)+'g eiwit · '+Math.round(p.carbs_100g*mult)+'g kh · '+Math.round(p.fat_100g*mult)+'g vet';
 }
 function updatePortionPreview(){
   if(!_selectedProduct)return;
@@ -1225,7 +1257,13 @@ function updatePortionPreview(){
 }
 async function confirmAddFood(){
   if(!_selectedProduct)return;
-  const portion=parseFloat(document.getElementById('portionInput')?.value)||100;
+  let portion;
+  if(_pieceMode&&_selectedProduct.piece_weight){
+    const n=parseInt(document.getElementById('pieceInput')?.value)||1;
+    portion=n*_selectedProduct.piece_weight;
+  } else {
+    portion=parseFloat(document.getElementById('portionInput')?.value)||100;
+  }
   const name=_selectedProduct.name;
   await addMealItem(selD,_addGroup,_selectedProduct,portion);
   _selectedProduct=null;
@@ -1243,7 +1281,7 @@ async function removeFoodItem(itemId){
 // New product form
 function openNewProduct(ean,name,cal,prot,carbs,fat){
   const el=document.getElementById('searchResults');if(!el)return;
-  el.innerHTML='<div class="card" style="padding:12px;margin-top:4px"><div style="font-size:13px;font-weight:700;margin-bottom:8px">📦 Nieuw product</div><div class="fld"><label>EAN (optioneel)</label><input type="text" id="npEan" value="'+(ean||'')+'" placeholder="Barcode"></div><div class="fld"><label>Naam</label><input type="text" id="npName" value="'+esc(name||'')+'" placeholder="bv. AH Havermout"></div><div style="font-size:10px;font-weight:600;color:var(--tm);margin:6px 0 4px">Per 100 gram:</div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="npCal" value="'+(cal||'')+'" inputmode="numeric"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="npProt" value="'+(prot||'')+'" inputmode="numeric"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="npCarbs" value="'+(carbs||'')+'" inputmode="numeric"></div><div class="fld"><label>Vet (g)</label><input type="number" id="npFat" value="'+(fat||'')+'" inputmode="numeric"></div></div><div class="fld"><label>Standaard portie (g)</label><input type="number" id="npPortion" value="100" inputmode="numeric"></div><button class="btn" onclick="saveNewProductSB()">Product opslaan 📦</button></div>';
+  el.innerHTML='<div class="card" style="padding:12px;margin-top:4px"><div style="font-size:13px;font-weight:700;margin-bottom:8px">📦 Nieuw product</div><div class="fld"><label>EAN (optioneel)</label><input type="text" id="npEan" value="'+(ean||'')+'" placeholder="Barcode"></div><div class="fld"><label>Naam</label><input type="text" id="npName" value="'+esc(name||'')+'" placeholder="bv. AH Havermout"></div><div style="font-size:10px;font-weight:600;color:var(--tm);margin:6px 0 4px">Per 100 gram:</div><div class="fr"><div class="fld"><label>Kcal</label><input type="number" id="npCal" value="'+(cal||'')+'" inputmode="numeric"></div><div class="fld"><label>Eiwit (g)</label><input type="number" id="npProt" value="'+(prot||'')+'" inputmode="numeric"></div></div><div class="fr"><div class="fld"><label>Koolh (g)</label><input type="number" id="npCarbs" value="'+(carbs||'')+'" inputmode="numeric"></div><div class="fld"><label>Vet (g)</label><input type="number" id="npFat" value="'+(fat||'')+'" inputmode="numeric"></div></div><div class="fr"><div class="fld"><label>Standaard portie (g)</label><input type="number" id="npPortion" value="100" inputmode="numeric"></div><div class="fld"><label>Gewicht per stuk (g)</label><input type="number" id="npPiece" placeholder="bv. 60 voor ei" inputmode="numeric"></div></div><button class="btn" onclick="saveNewProductSB()">Product opslaan 📦</button></div>';
 }
 async function saveNewProductSB(){
   const name=document.getElementById('npName')?.value?.trim();
@@ -1257,6 +1295,7 @@ async function saveNewProductSB(){
     carbs_100g:parseFloat(document.getElementById('npCarbs')?.value)||0,
     fat_100g:parseFloat(document.getElementById('npFat')?.value)||0,
     default_portion:parseFloat(document.getElementById('npPortion')?.value)||100,
+    piece_weight:parseFloat(document.getElementById('npPiece')?.value)||null,
     source:'user',use_count:0
   }).select();
   if(error){toast('Fout: '+error.message,'⚠️');return}
