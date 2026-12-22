@@ -203,7 +203,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="dnav"><button onclick="navDay(-1)">‹</button><div class="dtext" id="dateNav" onclick="goToday()"></div><button onclick="navDay(1)" id="navFwd">›</button></div></div>
 <div class="cnt">
 <!-- Home -->
-<div class="tv on" id="tabHome"><div id="meetReminder"></div><div id="comebackCard"></div><div id="setupBnr"></div><div id="exitCard"></div><div id="weekPlanCard"></div><div id="holidayCard"></div><div class="crow" id="topRow1"><div id="streakBar" style="flex:0 0 70px;min-width:0"></div><div id="weekFocusCard" style="flex:1;min-width:0"></div></div><div class="crow" id="topRow2"><div id="dailyChallengeCard" style="flex:1;min-width:0"></div><div id="quoteCard" style="flex:1;min-width:0"></div></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="stepsHome"></div><div id="goalBars" class="gbars"></div>
+<div class="tv on" id="tabHome"><div id="meetReminder"></div><div id="comebackCard"></div><div id="setupBnr"></div><div id="exitCard"></div><div id="weekPlanCard"></div><div id="holidayCard"></div><div class="crow" id="topRow1"><div id="streakBar" style="flex:0 0 70px;min-width:0"></div><div id="weekFocusCard" style="flex:1;min-width:0"></div></div><div class="crow" id="topRow2"><div id="dailyChallengeCard" style="flex:1;min-width:0"></div><div id="quoteCard" style="flex:1;min-width:0"></div></div><div id="weightHero"></div><div id="quickWeight"></div><div id="drinkHome"></div><div id="goalBars" class="gbars"></div>
 <div id="herstelCard" style="margin-bottom:10px"></div>
 <div id="momentumCard"></div><div id="warningsCard"></div><div id="predictiveCard"></div><div id="nsvCard"></div><div id="refeedCard"></div><div id="recompCard"></div>
 <div class="cats" id="catCards"></div>
@@ -405,7 +405,7 @@ function closeP(){document.getElementById('pan').classList.remove('open');docume
 // Render
 function render(){rDateNav();if(selD===tdy()){const _dd=E[selD]||{};let _f=0;if(_dd.health)_f++;if(_dd.meals&&Object.keys(_dd.meals).length)_f++;if(_dd.sleep)_f++;if(_dd.mental||getMental(selD))_f++;if(_dd.sport)_f++;if(_f>=5)addXP(25,'all_goals');const _st=calcStreak();checkRecord('streak',_st,'Langste streak',true);const _cw=latestW();if(_cw)checkRecord('weight',_cw,'Laagste gewicht',false);const _stp=_dd?.sport?.steps;if(_stp)checkRecord('steps',_stp,'Meeste stappen',true);const _tm=(_dd?.sport?.krachtMin||0)+(_dd?.sport?.cardioMin||0);if(_tm)checkRecord('training',_tm,'Langste training',true);const _m=calcMomentum();if(_m){checkRecord('momentum',_m.score,'Hoogste momentum',true);if(!S._momentumDaily)S._momentumDaily={};S._momentumDaily[tdy()]=_m.score;saveCache();}const _ms=calcDailyMicro();if(_ms)checkRecord('microscore',_ms,'Hoogste dagscore',true);const _dl=DRINKS.reduce((a,d)=>a+(_dd?.drinks?.[d.k]||0)*d.ml/1000,0);if(_dl)checkRecord('water',Math.round(_dl*10)/10,'Meeste water',true);const _co=S._comboCount||0;if(_co)checkRecord('combo',_co,'Hoogste combo',true)}const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood'){rFood();rFoodTest()}else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rConsistHeatmap();rCharts();rCorrelations()}else if(id==='tabRapport'){rWeeklyCoachNarrative();rHerstelUitleg();rRedThread();rPersonalFormula();rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis();rMonthlyRecap();rRecordsBoard();initExpDates()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm();else if(id==='tabFoodTest')rFoodTest()}
 
-function rHome(){loadMealItemsForDay(selD).then(()=>{rGoalBars()});rDateNav();rMeetReminder();rComeback();rSetupBnr();rExitStrategy();rWeekPlan();rStreak();rWeekFocus();rDailyChallenge();rQuote();rHolidayTip();rWeightHero();rQW();rDrinkHome();rStepsHome();rGoalBars();rHerstelCard();rMomentum();rWarnings();rPredictive();rNonScaleVictories();rRefeed();rDietBreak();rRecomp();rCats();rWeekGoalCard();rWeekReview();rHabitCard();rBadgeCard();
+function rHome(){loadMealItemsForDay(selD).then(()=>{rGoalBars()});rDateNav();rMeetReminder();rComeback();rSetupBnr();rExitStrategy();rWeekPlan();rStreak();rWeekFocus();rDailyChallenge();rQuote();rHolidayTip();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelCard();rMomentum();rWarnings();rPredictive();rNonScaleVictories();rRefeed();rDietBreak();rRecomp();rCats();rWeekGoalCard();rWeekReview();rHabitCard();rBadgeCard();
   // Dynamic width for habits/badges
   const _hc=document.getElementById('habitCard'),_bc=document.getElementById('badgeCard');
   if(_hc&&_bc){if(!_hc.innerHTML.trim()){_hc.style.display='none';_bc.style.flex='1 1 100%'}else{_hc.style.display='';_hc.style.flex='1 1 0'}if(!_bc.innerHTML.trim()){_bc.style.display='none';_hc.style.flex='1 1 100%'}else{_bc.style.display='';_bc.style.flex='1 1 0'}}
@@ -462,12 +462,6 @@ function rDrinkHome(){const el=document.getElementById('drinkHome');if(!el)retur
   const wkD7=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);wkD7.push(d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate()))}const wkDr=wkD7.map(d=>{const ddr=E[d]?.drinks||{};return DRINKS.reduce((a,dk)=>a+(ddr[dk.k]||0)*dk.ml/1000,0)}).filter(v=>v>0);const wkAvg=wkDr.length>=2?Math.round(wkDr.reduce((a,b)=>a+b,0)/wkDr.length*10)/10:null;
   el.innerHTML='<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:700">🥤 Drinken</span><span style="font-size:12px;font-weight:700;color:'+(pct>=100?'var(--ac)':'var(--tx)')+'">'+totalL.toFixed(1)+'L'+(g.water?' / '+g.water+'L ('+pct+'%)':'')+'</span></div>'+(g.water?'<div class="gtr" style="margin-bottom:4px"><div class="gf" style="width:'+pct+'%;background:var(--bl)"></div></div>':'')+(wkAvg!==null?'<div style="font-size:9px;color:var(--tm);margin-bottom:4px">Week gem: '+wkAvg+'L</div>':'')+'<div style="display:flex;justify-content:space-around">'+DRINKS.map(d=>{const cnt=dr[d.k]||0;return'<div style="text-align:center"><div class="dbtn" onclick="addDrink(\''+d.k+'\')"><div class="di" style="font-size:20px">'+d.i+'</div><div class="dv" style="font-size:14px">'+cnt+'</div><div style="font-size:8px;color:var(--tm)">'+d.l+' '+d.ml+'ml</div></div>'+(cnt>0?'<button onclick="subDrink(\''+d.k+'\')" style="font-size:9px;color:var(--dn);background:none;border:none;cursor:pointer;padding:1px 6px;font-family:inherit">−1</button>':'')+'</div>'}).join('')+'</div></div>'}
 
-// Steps card on Home
-function rStepsHome(){const el=document.getElementById('stepsHome');if(!el)return;
-  const steps=E[selD]?.sport?.steps||0;
-  const goal=10000;const pct=Math.min(100,Math.round(steps/goal*100));
-  el.innerHTML=steps?'<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:700">👟 Stappen</span><span style="font-size:12px;font-weight:700;color:'+(pct>=100?'var(--ac)':'var(--tx)')+'">'+steps.toLocaleString('nl-NL')+' / '+goal.toLocaleString('nl-NL')+'</span></div><div class="gtr"><div class="gf" style="width:'+pct+'%;background:var(--pr)"></div></div></div>':''}
-
 // Goal bars (compact)
 function rGoalBars(){const el=document.getElementById('goalBars');if(!el)return;const g=getGoals(),ft=foodTotals(selD);const bs=[];
   if(g.cal)bs.push(gBar('Kcal',ft.cal,g.cal,'','var(--ac)'));
@@ -515,17 +509,19 @@ function rRecomp(){const el=document.getElementById('recompCard');if(!el)return;
 function rCats(){const el=document.getElementById('catCards');if(!el)return;const dd=E[selD]||{};const sp=dd.sport||{};const ft=foodTotals(selD);
   const spDone=sp.krachtMin>0||sp.cardioMin>0;let sportSuggest='';
   if(!spDone&&selD===tdy()){if(typeof isHighStress==='function'&&isHighStress()){sportSuggest=' 💡 Licht trainen (stress)'}else{const plan=typeof getCurrentWeekPlan==='function'?getCurrentWeekPlan():null;const dayNames=['zo','ma','di','wo','do','vr','za'];const todayPlan=plan?plan[dayNames[new Date().getDay()]]:'';if(todayPlan&&todayPlan!=='rust'){sportSuggest=' · '+(todayPlan==='kracht'?'🏋️ Kracht gepland':'🏃 Cardio gepland')}else{const dow=new Date().getDay();const pattern={};for(let i=0;i<28;i++){const d=new Date();d.setDate(d.getDate()-i);const dk=d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());const dp=E[dk]?.dayPlan;if(dp&&dp!=='geen'){const dy=d.getDay();pattern[dy]=(pattern[dy]||0)+1}}if(pattern[dow]>=2)sportSuggest=' 💡'}}}
-  const spParts=[];if(sp.krachtMin)spParts.push(sp.krachtMin+'m🏋️');if(sp.cardioMin)spParts.push(sp.cardioMin+'m🏃');if(!spParts.length&&sp.steps)spParts.push(sp.steps+'👟');
+  const spParts=[];if(sp.krachtMin)spParts.push(sp.krachtMin+'m🏋️');if(sp.cardioMin)spParts.push(sp.cardioMin+'m🏃');
   const hasMeals=dd.meals&&Object.keys(dd.meals).some(m=>dd.meals[m]?.cal);
   const hDone=!!dd.health;const slDone=!!dd.sleep;
   const mentalDone=!!dd.mental||!!getMental(selD);
   function catCard(emoji,label,done,sub,onclick){return'<div class="card tap cc" onclick="'+onclick+'"><div class="ci" style="background:var(--sf2)">'+emoji+'</div><div class="cinfo"><div class="cn">'+label+'</div><div class="cs">'+sub+'</div></div><div class="cst '+(done?'d':'e')+'">'+(done?'✓':'→')+'</div></div>'}
+  const stepsVal=sp.steps||0;
   const row1=catCard('🏋️','Sport',spDone,spDone?spParts.join(' · '):'Invullen'+sportSuggest,"goTab('Health')")+
+    catCard('👟','Stappen',stepsVal>=8000,stepsVal?stepsVal.toLocaleString('nl-NL'):'—',"")+
     catCard('🍽️','Eten',hasMeals,hasMeals?ft.cal+'kcal · '+ft.prot+'g':'Invullen',"tab('Food',document.querySelectorAll('.ni')[1])");
   const row2=catCard('💚','Gezondheid',hDone,hDone?(dd.health.weight?dd.health.weight+'kg':'✓'):'—',"tab('Health',document.querySelectorAll('.ni')[2])")+
     catCard('😴','Slaap',slDone,slDone?(dd.sleep.hours||'?')+'u':'—',"tab('Mental',document.querySelectorAll('.ni')[3])")+
     catCard('🧠','Mentaal',mentalDone,mentalDone?'✓':'—',"tab('Mental',document.querySelectorAll('.ni')[3])");
-  el.innerHTML='<div class="cat-grid r2">'+row1+'</div><div class="cat-grid r3">'+row2+'</div>'}
+  el.innerHTML='<div class="cat-grid r3">'+row1+'</div><div class="cat-grid r3">'+row2+'</div>'}
 
 // (fase tracker now in compact row via rFaseMini)
 
