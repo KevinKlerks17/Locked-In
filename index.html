@@ -512,6 +512,7 @@ function rRecomp(){const el=document.getElementById('recompCard');if(!el)return;
 
 // Category cards with sparklines
 function rCats(){const el=document.getElementById('catCards');if(!el)return;const dd=E[selD]||{};const sp=dd.sport||{};const ft=foodTotals(selD);
+  function catCard(emoji,label,done,sub,onclick){return'<div class="card tap cc" onclick="'+onclick+'"><div class="ci" style="background:var(--sf2)">'+emoji+'</div><div class="cinfo"><div class="cn">'+label+'</div><div class="cs">'+sub+'</div></div><div class="cst '+(done?'d':'e')+'">'+(done?'✓':'→')+'</div></div>'}
   const g=getGoals();const mentalD=getMental(selD);const drL=DRINKS.reduce((a,d)=>a+(dd?.drinks?.[d.k]||0)*d.ml/1000,0);
   // Determine what's planned today
   const wp=typeof getCurrentWeekPlan==='function'?getCurrentWeekPlan():null;
@@ -540,16 +541,6 @@ function rCats(){const el=document.getElementById('catCards');if(!el)return;cons
     catCard('💊','Supplementen',!!(dd.health?.supplements?.length),dd.health?.supplements?.length?dd.health.supplements.length+' ingenomen':'Invullen',"goTab('Food')")+
   '</div>';
 }
-  function catCard(emoji,label,done,sub,onclick){return'<div class="card tap cc" onclick="'+onclick+'"><div class="ci" style="background:var(--sf2)">'+emoji+'</div><div class="cinfo"><div class="cn">'+label+'</div><div class="cs">'+sub+'</div></div><div class="cst '+(done?'d':'e')+'">'+(done?'✓':'→')+'</div></div>'}
-  const stepsVal=sp.steps||0;
-  const row1=catCard('🏋️','Sport',spDone,spDone?spParts.join(' · '):'Invullen'+sportSuggest,"goTab('Health')")+
-    catCard('👟','Stappen',stepsVal>=8000,stepsVal?stepsVal.toLocaleString('nl-NL'):'—',"")+
-    catCard('🍽️','Eten',hasMeals,hasMeals?ft.cal+'kcal · '+ft.prot+'g':'Invullen',"tab('Food',document.querySelectorAll('.ni')[1])");
-  const row2=catCard('💚','Gezondheid',hDone,hDone?(dd.health.weight?dd.health.weight+'kg':'✓'):'—',"tab('Health',document.querySelectorAll('.ni')[2])")+
-    catCard('😴','Slaap',slDone,slDone?(dd.sleep.hours||'?')+'u':'—',"tab('Mental',document.querySelectorAll('.ni')[3])")+
-    catCard('🧠','Mentaal',mentalDone,mentalDone?'✓':'—',"tab('Mental',document.querySelectorAll('.ni')[3])");
-  el.innerHTML='<div class="cat-grid r3">'+row1+'</div><div class="cat-grid r3">'+row2+'</div>'}
-
 // (fase tracker now in compact row via rFaseMini)
 
 // === HABIT FORMATION ===
