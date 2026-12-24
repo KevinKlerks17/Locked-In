@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Locked In"><meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-<title>Locked In 🔒 v2.5</title>
+<title>Locked In 🔒 v2.6</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.12/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
@@ -225,7 +225,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="tv" id="tabHist"><div class="st" style="margin-top:0">📜 Historie</div>
 <div style="display:flex;gap:5px;margin-bottom:10px;overflow-x:auto"><button class="fbtn on" onclick="fHist('all',this)">Alles</button><button class="fbtn" onclick="fHist('health',this)">Gezondheid</button><button class="fbtn" onclick="fHist('food',this)">Eten</button><button class="fbtn" onclick="fHist('drinks',this)">Drinken</button><button class="fbtn" onclick="fHist('sleep',this)">Slaap</button><button class="fbtn" onclick="fHist('mental',this)">Mentaal</button><button class="fbtn" onclick="fHist('supplements',this)">Suppl.</button><button class="fbtn" onclick="fHist('challenge',this)">⚡ Uitdaging</button></div><div id="challengeHistory"></div><div id="histList"></div></div>
 <div class="tv" id="tabSet"><div class="st" style="margin-top:0">⚙️ Instellingen</div><div id="settingsForm"></div></div>
-<div class="tv" id="tabFoodTest"><div class="st" style="margin-top:0">🏋️ Sport</div><div id="sportTestContent"><div class="card" style="text-align:center;padding:30px;color:var(--tm)"><div style="font-size:40px;margin-bottom:10px">🏋️</div><div style="font-size:14px;font-weight:600">Binnenkort beschikbaar</div><div style="font-size:11px;margin-top:4px">Trainingsschema's, progressie tracking en meer</div></div></div></div>
+<div class="tv" id="tabFoodTest"><div class="st" style="margin-top:0">🏋️ Sport Test</div><div id="sportTestContent"></div></div>
 </div>
 <!-- Portion panel -->
 <div class="pov" id="panOv" onclick="closeP()"></div>
@@ -391,21 +391,25 @@ async function loadMealItemsForDay(dk){
 function foodTotalsMerged(dk){return foodTotals(dk)}
 
 // Load synced data from health_sync table
-async function loadSyncData(){if(!U)return;try{
+let _lastSyncLoad=0;
+async function loadSyncData(force){if(!U)return;
+  if(!force&&Date.now()-_lastSyncLoad<60000)return;// max 1x per minuut
+  _lastSyncLoad=Date.now();
+  try{
   const{data:rows}=await sb.from('health_sync').select('date_key,data').eq('user_id',U.id);
   if(!rows)return;rows.forEach(r=>{if(!E[r.date_key])E[r.date_key]={};
     const d=r.data;if(d.kcal||d.prot)E[r.date_key]._synced_food={kcal:d.kcal||0,prot:d.prot||0,carbs:d.carbs||0,fat:d.fat||0,_ts:Date.now()};
-    if(d.weight&&!E[r.date_key]?.health?.weight){if(!E[r.date_key].health)E[r.date_key].health={};E[r.date_key].health.weight=d.weight}
-    if(d.steps&&!E[r.date_key]?.sport?.steps){if(!E[r.date_key].sport)E[r.date_key].sport={};E[r.date_key].sport.steps=Math.round(d.steps)}
+    if(d.weight){if(!E[r.date_key].health)E[r.date_key].health={};E[r.date_key].health.weight=d.weight}
+    if(d.steps){if(!E[r.date_key].sport)E[r.date_key].sport={};E[r.date_key].sport.steps=Math.round(d.steps)}
     if(d.sleepMinutes&&!E[r.date_key]?.sleep?.hours){E[r.date_key].sleep={hours:Math.round(d.sleepMinutes/60*2)/2,_synced:true}}
   });saveCache()}catch(e){}}
 
 function closeP(){document.getElementById('pan').classList.remove('open');document.getElementById('panOv').classList.remove('open');portionItem=null}
 
 // Render
-function render(){rDateNav();if(selD===tdy()){const _dd=E[selD]||{};let _f=0;if(_dd.health)_f++;if(_dd.meals&&Object.keys(_dd.meals).length)_f++;if(_dd.sleep)_f++;if(_dd.mental||getMental(selD))_f++;if(_dd.sport)_f++;if(_f>=5)addXP(25,'all_goals');const _st=calcStreak();checkRecord('streak',_st,'Langste streak',true);const _cw=latestW();if(_cw)checkRecord('weight',_cw,'Laagste gewicht',false);const _stp=_dd?.sport?.steps;if(_stp)checkRecord('steps',_stp,'Meeste stappen',true);const _tm=(_dd?.sport?.krachtMin||0)+(_dd?.sport?.cardioMin||0);if(_tm)checkRecord('training',_tm,'Langste training',true);const _m=calcMomentum();if(_m){checkRecord('momentum',_m.score,'Hoogste momentum',true);if(!S._momentumDaily)S._momentumDaily={};S._momentumDaily[tdy()]=_m.score;saveCache();}const _ms=calcDailyMicro();if(_ms)checkRecord('microscore',_ms,'Hoogste dagscore',true);const _dl=DRINKS.reduce((a,d)=>a+(_dd?.drinks?.[d.k]||0)*d.ml/1000,0);if(_dl)checkRecord('water',Math.round(_dl*10)/10,'Meeste water',true);const _co=S._comboCount||0;if(_co)checkRecord('combo',_co,'Hoogste combo',true)}const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood'){rFood();rFoodTest()}else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rConsistHeatmap();rCharts();rCorrelations()}else if(id==='tabRapport'){rWeeklyCoachNarrative();rHerstelUitleg();rRedThread();rPersonalFormula();rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis();rMonthlyRecap();rRecordsBoard();initExpDates()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm();else if(id==='tabFoodTest')rFoodTest()}
+function render(){rDateNav();if(selD===tdy()){const _dd=E[selD]||{};let _f=0;if(_dd.health)_f++;if(_dd.meals&&Object.keys(_dd.meals).length)_f++;if(_dd.sleep)_f++;if(_dd.mental||getMental(selD))_f++;if(_dd.sport)_f++;if(_f>=5)addXP(25,'all_goals');const _st=calcStreak();checkRecord('streak',_st,'Langste streak',true);const _cw=latestW();if(_cw)checkRecord('weight',_cw,'Laagste gewicht',false);const _stp=_dd?.sport?.steps;if(_stp)checkRecord('steps',_stp,'Meeste stappen',true);const _tm=(_dd?.sport?.krachtMin||0)+(_dd?.sport?.cardioMin||0);if(_tm)checkRecord('training',_tm,'Langste training',true);const _m=calcMomentum();if(_m){checkRecord('momentum',_m.score,'Hoogste momentum',true);if(!S._momentumDaily)S._momentumDaily={};S._momentumDaily[tdy()]=_m.score;saveCache();}const _ms=calcDailyMicro();if(_ms)checkRecord('microscore',_ms,'Hoogste dagscore',true);const _dl=DRINKS.reduce((a,d)=>a+(_dd?.drinks?.[d.k]||0)*d.ml/1000,0);if(_dl)checkRecord('water',Math.round(_dl*10)/10,'Meeste water',true);const _co=S._comboCount||0;if(_co)checkRecord('combo',_co,'Hoogste combo',true)}const cv=document.querySelector('.tv.on');const id=cv?.id;if(id==='tabHome')rHome();else if(id==='tabFood'){rFood();rFoodTest()}else if(id==='tabHealth')rHealthForm();else if(id==='tabMental')rMentalTab();else if(id==='tabTrends'){rWeek();rConsistHeatmap();rCharts();rCorrelations()}else if(id==='tabRapport'){rWeeklyCoachNarrative();rHerstelUitleg();rRedThread();rPersonalFormula();rWeekReport();rWeekCompare();rWeekPatterns();rCoachAnalysis();rMonthlyRecap();rRecordsBoard();initExpDates()}else if(id==='tabHist')rHist();else if(id==='tabSet')rSetForm();else if(id==='tabFoodTest')rSportTest()}
 
-function rHome(){loadMealItemsForDay(selD).then(()=>{rGoalBars()});rDateNav();rMeetReminder();rComeback();rSetupBnr();rExitStrategy();rWeekPlan();rStreak();rWeekFocus();rDailyChallenge();rQuote();rHolidayTip();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelCard();rMomentum();rWarnings();rPredictive();rNonScaleVictories();rRefeed();rDietBreak();rRecomp();rCats();rWeekGoalCard();rWeekReview();rHabitCard();rBadgeCard();
+function rHome(){loadMealItemsForDay(selD).then(()=>{rGoalBars();rCats()});loadSyncData().then(()=>{rCats()});rDateNav();rMeetReminder();rComeback();rSetupBnr();rExitStrategy();rWeekPlan();rStreak();rWeekFocus();rDailyChallenge();rQuote();rHolidayTip();rWeightHero();rQW();rDrinkHome();rGoalBars();rHerstelCard();rMomentum();rWarnings();rPredictive();rNonScaleVictories();rRefeed();rDietBreak();rRecomp();rCats();rWeekGoalCard();rWeekReview();rHabitCard();rBadgeCard();
   // Dynamic width for habits/badges
   const _hc=document.getElementById('habitCard'),_bc=document.getElementById('badgeCard');
   if(_hc&&_bc){if(!_hc.innerHTML.trim()){_hc.style.display='none';_bc.style.flex='1 1 100%'}else{_hc.style.display='';_hc.style.flex='1 1 0'}if(!_bc.innerHTML.trim()){_bc.style.display='none';_hc.style.flex='1 1 100%'}else{_bc.style.display='';_bc.style.flex='1 1 0'}}
@@ -1192,15 +1196,47 @@ async function rFoodTest(){const el=document.getElementById('foodTestContent');i
 
 // Search
 function debounceSearch(q){clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>doFoodSearch(q),300)}
+async function searchMeals(query){
+  if(!query||query.length<2)return[];
+  const{data}=await sb.from('meals').select('id,name,description,servings').ilike('name','%'+query+'%').limit(5);
+  return data||[];
+}
+async function addMealAsMealItem(mealId){
+  const{data:meal}=await sb.from('meals').select('*').eq('id',mealId).limit(1);
+  if(!meal?.[0])return;
+  const m=meal[0];
+  const{data:ings}=await sb.from('meal_ingredients').select('portion_g,product_id').eq('meal_id',mealId);
+  if(!ings?.length){toast('Geen ingrediënten gevonden','⚠️');return}
+  let cal=0,prot=0,carbs=0,fat=0;
+  for(const ing of ings){
+    const{data:p}=await sb.from('products').select('cal_100g,prot_100g,carbs_100g,fat_100g').eq('id',ing.product_id).limit(1);
+    if(p?.[0]){const mult=ing.portion_g/100;cal+=p[0].cal_100g*mult;prot+=p[0].prot_100g*mult;carbs+=p[0].carbs_100g*mult;fat+=p[0].fat_100g*mult}
+  }
+  const sv=m.servings||1;
+  const item={user_id:U.id,date_key:selD,meal_group:_addGroup,product_name:m.name,meal_id:mealId,
+    portion_g:1,cal:Math.round(cal/sv),prot:Math.round(prot/sv),carbs:Math.round(carbs/sv),fat:Math.round(fat/sv),source:'manual'};
+  const{error}=await sb.from('meal_items').insert(item);
+  if(error){console.error(error);toast('Fout bij toevoegen','⚠️');return}
+  delete _mealItemsCache[selD];
+  toast(m.name+' toegevoegd (1/'+sv+' porties)','🍽️');rFoodTest();
+}
 async function doFoodSearch(q){
   const el=document.getElementById('searchResults');if(!el)return;
   if(!q||q.length<2){el.innerHTML='';return}
-  const results=await searchProducts(q);
-  if(!results.length){
-    el.innerHTML='<div style="font-size:11px;color:var(--tm);padding:8px">Geen resultaten. <a onclick="openNewProduct(null,\''+esc(q)+'\')" style="color:var(--ac);cursor:pointer;font-weight:600">Nieuw product aanmaken</a></div>';
-    return;
+  const[results,meals]=await Promise.all([searchProducts(q),searchMeals(q)]);
+  let h='';
+  if(meals.length){
+    h+='<div style="font-size:10px;font-weight:700;color:var(--pr);padding:6px 4px 2px">🍽️ MAALTIJDEN</div>';
+    h+=meals.map(m=>'<div onclick="addMealAsMealItem(\''+m.id+'\')" style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--sf2);cursor:pointer;font-size:12px"><div><strong>'+esc(m.name)+'</strong>'+(m.description?'<div style="font-size:10px;color:var(--tm)">'+esc(m.description)+'</div>':'')+'</div><div style="font-size:10px;color:var(--pr)">'+(m.servings?m.servings+' porties':'')+'</div></div>').join('');
   }
-  el.innerHTML=results.map(p=>'<div onclick="selectFoodProduct(\''+p.id+'\')" style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--sf2);cursor:pointer;font-size:12px"><div><strong>'+esc(p.name)+'</strong><div style="font-size:10px;color:var(--tm)">per 100g: '+p.cal_100g+'kcal · '+p.prot_100g+'g eiwit · '+p.carbs_100g+'g kh · '+p.fat_100g+'g vet</div></div><div style="font-size:10px;color:var(--tm)">'+(p.use_count?'⭐'+p.use_count+'x':'')+'</div></div>').join('');
+  if(results.length){
+    if(meals.length)h+='<div style="font-size:10px;font-weight:700;color:var(--ac);padding:6px 4px 2px">📦 PRODUCTEN</div>';
+    h+=results.map(p=>'<div onclick="selectFoodProduct(\''+p.id+'\')" style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--sf2);cursor:pointer;font-size:12px"><div><strong>'+esc(p.name)+'</strong><div style="font-size:10px;color:var(--tm)">per 100g: '+p.cal_100g+'kcal · '+p.prot_100g+'g eiwit · '+p.carbs_100g+'g kh · '+p.fat_100g+'g vet</div></div><div style="font-size:10px;color:var(--tm)">'+(p.use_count?'⭐'+p.use_count+'x':'')+'</div></div>').join('');
+  }
+  if(!results.length&&!meals.length){
+    h='<div style="font-size:11px;color:var(--tm);padding:8px">Geen resultaten. <a onclick="openNewProduct(null,\''+esc(q)+'\')" style="color:var(--ac);cursor:pointer;font-weight:600">Nieuw product aanmaken</a></div>';
+  }
+  el.innerHTML=h;
 }
 
 // Select + portion
@@ -1315,6 +1351,112 @@ async function handleEAN(ean){
 }
 async function tryOFF(ean){try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+ean+'.json');const d=await r.json();if(d.status===1&&d.product){const p=d.product;const n=p.product_name||p.product_name_nl||'Onbekend';const nut=p.nutriments||{};openNewProduct(ean,n,Math.round(nut['energy-kcal_100g']||0),Math.round(nut.proteins_100g||0),Math.round(nut.carbohydrates_100g||0),Math.round(nut.fat_100g||0));toast('Gevonden op Open Food Facts!','🌍')}else{openNewProduct(ean);toast('Niet gevonden. Vul handmatig in.','📦')}}catch(e){openNewProduct(ean);toast('Geen verbinding. Vul handmatig in.','📦')}}
 
+
+// === SPORT TEST (UI prototype, geen data opslag) ===
+let _sportTestState={day:'maandag',done:{}};
+const SPORT_TEST_SCHEMA={
+  maandag:{type:'Push',oefeningen:[
+    {naam:'Bankdrukken',sets:4,reps:8,kg:60},
+    {naam:'Schuine Dumbbell Press',sets:3,reps:10,kg:22},
+    {naam:'Cable Flyes',sets:3,reps:12,kg:15},
+    {naam:'Overhead Press',sets:3,reps:8,kg:35},
+    {naam:'Zijwaartse Raises',sets:3,reps:15,kg:8},
+    {naam:'Tricep Pushdowns',sets:3,reps:12,kg:25}
+  ]},
+  dinsdag:{type:'Pull',oefeningen:[
+    {naam:'Deadlift',sets:4,reps:6,kg:100},
+    {naam:'Barbell Rows',sets:4,reps:8,kg:60},
+    {naam:'Lat Pulldown',sets:3,reps:10,kg:55},
+    {naam:'Face Pulls',sets:3,reps:15,kg:15},
+    {naam:'Barbell Curls',sets:3,reps:10,kg:25},
+    {naam:'Hammer Curls',sets:3,reps:12,kg:12}
+  ]},
+  woensdag:{type:'Rust',oefeningen:[]},
+  donderdag:{type:'Legs',oefeningen:[
+    {naam:'Barbell Squats',sets:4,reps:8,kg:80},
+    {naam:'Romanian Deadlift',sets:3,reps:10,kg:70},
+    {naam:'Leg Press',sets:3,reps:12,kg:120},
+    {naam:'Walking Lunges',sets:3,reps:12,kg:16},
+    {naam:'Leg Curls',sets:3,reps:12,kg:40},
+    {naam:'Calf Raises',sets:4,reps:15,kg:60}
+  ]},
+  vrijdag:{type:'Upper',oefeningen:[
+    {naam:'Incline Bench Press',sets:4,reps:8,kg:50},
+    {naam:'Cable Rows',sets:4,reps:10,kg:50},
+    {naam:'Dumbbell Shoulder Press',sets:3,reps:10,kg:18},
+    {naam:'Chin-ups',sets:3,reps:8,kg:0},
+    {naam:'Dips',sets:3,reps:10,kg:0},
+    {naam:'Face Pulls',sets:3,reps:15,kg:15}
+  ]},
+  zaterdag:{type:'Rust',oefeningen:[]},
+  zondag:{type:'Rust',oefeningen:[]}
+};
+function rSportTest(){
+  const el=document.getElementById('sportTestContent');if(!el)return;
+  const days=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'];
+  const sd=_sportTestState.day;
+  const schema=SPORT_TEST_SCHEMA[sd];
+  let h='<div style="text-align:center;font-size:9px;color:var(--or);margin-bottom:8px">⚠️ Test-modus — data wordt niet opgeslagen</div>';
+  // Day selector
+  h+='<div style="display:flex;gap:4px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px">';
+  days.forEach(d=>{
+    const s=SPORT_TEST_SCHEMA[d];
+    const isActive=d===sd;
+    h+='<button onclick="_sportTestState.day=\''+d+'\';_sportTestState.done={};rSportTest()" style="flex:0 0 auto;padding:6px 10px;border-radius:10px;border:1px solid '+(isActive?'var(--ac)':'var(--bd)')+';background:'+(isActive?'var(--ac)':'var(--sf)')+';color:'+(isActive?'#fff':'var(--tx)')+';font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">'+d.charAt(0).toUpperCase()+d.slice(1,2)+'<br><span style="font-size:8px;opacity:.7">'+s.type+'</span></button>';
+  });
+  h+='</div>';
+  // Schema header
+  h+='<div class="card" style="padding:12px;text-align:center"><div style="font-size:18px;font-weight:800">'+schema.type+'</div><div style="font-size:11px;color:var(--tm)">'+sd.charAt(0).toUpperCase()+sd.slice(1)+(schema.oefeningen.length?' · '+schema.oefeningen.length+' oefeningen':'')+'</div></div>';
+  if(!schema.oefeningen.length){
+    h+='<div class="card" style="text-align:center;padding:30px;color:var(--tm)"><div style="font-size:30px;margin-bottom:8px">🧘</div><div style="font-size:13px;font-weight:600">Rustdag</div><div style="font-size:11px;margin-top:4px">Herstel is net zo belangrijk als training</div></div>';
+  } else {
+    const totalDone=Object.keys(_sportTestState.done).length;
+    const totalEx=schema.oefeningen.length;
+    const pct=Math.round(totalDone/totalEx*100);
+    h+='<div class="card" style="padding:8px 14px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Voortgang</span><span style="font-weight:700;color:'+(pct>=100?'var(--ac)':'var(--tx)')+'">'+totalDone+'/'+totalEx+'</span></div><div class="gtr"><div class="gf" style="width:'+pct+'%;background:var(--ac)"></div></div></div>';
+    schema.oefeningen.forEach((ex,i)=>{
+      const done=_sportTestState.done[i];
+      h+='<div class="card" style="padding:10px 14px;opacity:'+(done?'.6':'1')+'">';
+      h+='<div style="display:flex;align-items:center;justify-content:space-between">';
+      h+='<div style="flex:1"><div style="font-size:13px;font-weight:700;'+(done?'text-decoration:line-through':'')+'">'+esc(ex.naam)+'</div>';
+      h+='<div style="font-size:11px;color:var(--tm)">'+ex.sets+'×'+ex.reps+(ex.kg?' · '+ex.kg+'kg':'')+'</div></div>';
+      h+='<button onclick="_sportTestState.done['+i+']=!_sportTestState.done['+i+'];rSportTest()" style="width:36px;height:36px;border-radius:50%;border:2px solid '+(done?'var(--ac)':'var(--bd)')+';background:'+(done?'var(--ac)':'transparent')+';color:'+(done?'#fff':'var(--tm)')+';font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">'+(done?'✓':'')+'</button>';
+      h+='</div>';
+      // Sets detail
+      h+='<div style="display:flex;gap:4px;margin-top:6px">';
+      for(let s=0;s<ex.sets;s++){
+        const setDone=_sportTestState.done[i+'_s'+s];
+        h+='<button onclick="_sportTestState.done[\''+i+'_s'+s+'\']=!_sportTestState.done[\''+i+'_s'+s+'\'];rSportTest()" style="flex:1;padding:6px;border-radius:8px;border:1px solid '+(setDone?'var(--ac)':'var(--bd)')+';background:'+(setDone?'var(--al)':'var(--sf)')+';font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;color:'+(setDone?'var(--ac)':'var(--tm)')+'">Set '+(s+1)+'<br>'+ex.reps+'×'+(ex.kg?ex.kg+'kg':'BW')+'</button>';
+      }
+      h+='</div></div>';
+    });
+  }
+  // Timer
+  h+='<div class="card" style="padding:14px;text-align:center"><div style="font-size:11px;font-weight:700;margin-bottom:6px">⏱️ Rusttimer</div><div style="display:flex;justify-content:center;gap:6px">';
+  [60,90,120,180].forEach(s=>{
+    h+='<button onclick="startRestTimer('+s+')" style="padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--tx)">'+s+'s</button>';
+  });
+  h+='</div><div id="restTimerDisplay" style="font-size:28px;font-weight:800;margin-top:8px;color:var(--ac);display:none">0:00</div></div>';
+  el.innerHTML=h;
+}
+let _restTimerInterval=null;
+function startRestTimer(seconds){
+  clearInterval(_restTimerInterval);
+  const display=document.getElementById('restTimerDisplay');
+  if(!display)return;
+  display.style.display='block';
+  let remaining=seconds;
+  display.textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+  display.style.color='var(--ac)';
+  _restTimerInterval=setInterval(()=>{
+    remaining--;
+    if(remaining<=0){clearInterval(_restTimerInterval);display.textContent='GO!';display.style.color='var(--or)';
+      try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+      setTimeout(()=>{display.style.display='none'},3000);return}
+    display.textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+    if(remaining<=5)display.style.color='var(--dn)';
+  },1000);
+}
 
 checkSess()
 </script></body></html>
